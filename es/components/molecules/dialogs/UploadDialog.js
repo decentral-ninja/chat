@@ -29,17 +29,21 @@ export default class UploadDialog extends Dialog {
     }
 
     this.inputChangeEventListener = event => {
-      if (this.fileInput.files.length && Array.from(this.fileInput.files).every(file => file.size)) {
+      let files
+      if (this.fileInput.files.length && (files = Array.from(this.fileInput.files).reduce((acc, file) => {
+        if (file.size) acc.push(file)
+        return acc
+      }, [])).length) {
         this.classList.add('valid')
         this.uploadButton.style.display = 'flex' // force refresh on firefox, has a dialog top layer bug
         // 1MB = (1024*1024)
-        if (Array.from(this.fileInput.files).reduce((sum, file) => sum + file.size, 0) > (50 * 1024 * 1024)) {
+        if (files.reduce((sum, file) => sum + file.size, 0) > (50 * 1024 * 1024)) {
           this.setAttribute('large-payload', '')
         } else {
           this.removeAttribute('large-payload')
         }
       } else {
-        this.fileInput.files = (new DataTransfer()).files
+        this.fileInput.value = ''
         this.classList.remove('valid')
         this.uploadButton.style.display = 'none' // force refresh on firefox, has a dialog top layer bug
         this.removeAttribute('large-payload')
