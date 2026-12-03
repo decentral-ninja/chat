@@ -65,13 +65,25 @@ export default class KeyName extends Shadow() {
         this.setAttribute('state', 'default')
       }
     }
+
+    this.keyDeletedEventListener = event => this.keyEventListener(undefined, new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-active-room-default-key', {
+      detail: {
+        resolve
+      },
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    }))))
   }
 
   connectedCallback () {
     if (this.shouldRenderCSS()) this.renderCSS()
     if (this.shouldRenderHTML()) this.renderHTML()
     this.addEventListener('click', this.clickEventListener)
-    if (!this.hasAttribute('epoch')) this.globalEventTarget.addEventListener('yjs-default-key', this.keyEventListener)
+    if (!this.hasAttribute('epoch')) {
+      this.globalEventTarget.addEventListener('yjs-default-key', this.keyEventListener)
+      this.globalEventTarget.addEventListener('yjs-key-deleted', this.keyDeletedEventListener)
+    }
     if (this.isConnected) this.connectedCallbackOnce()
   }
 
@@ -102,7 +114,10 @@ export default class KeyName extends Shadow() {
 
   disconnectedCallback () {
     this.removeEventListener('click', this.clickEventListener)
-    if (!this.hasAttribute('epoch')) this.globalEventTarget.removeEventListener('yjs-default-key', this.keyEventListener)
+    if (!this.hasAttribute('epoch')) {
+      this.globalEventTarget.removeEventListener('yjs-default-key', this.keyEventListener)
+      this.globalEventTarget.removeEventListener('yjs-key-deleted', this.keyDeletedEventListener)
+    }
   }
 
   /**

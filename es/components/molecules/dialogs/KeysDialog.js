@@ -180,6 +180,7 @@ export default class KeysDialog extends Dialog {
     this.removeEncryptionEl.addEventListener('click', this.clickEncryptElEventListener)
     this.globalEventTarget.addEventListener('yjs-keys', this.keysEventListener)
     this.globalEventTarget.addEventListener('yjs-new-key', this.keysEventListener)
+    this.globalEventTarget.addEventListener('yjs-key-deleted', this.keysEventListener)
     this.globalEventTarget.addEventListener('yjs-encrypted', this.keysEventListener)
     this.globalEventTarget.addEventListener('yjs-decrypted', this.keysEventListener)
     this.globalEventTarget.addEventListener('yjs-shared-key', this.keysEventListener)
@@ -197,6 +198,7 @@ export default class KeysDialog extends Dialog {
     this.removeEncryptionEl.removeEventListener('click', this.clickEncryptElEventListener)
     this.globalEventTarget.removeEventListener('yjs-keys', this.keysEventListener)
     this.globalEventTarget.removeEventListener('yjs-new-key', this.keysEventListener)
+    this.globalEventTarget.removeEventListener('yjs-key-deleted', this.keysEventListener)
     this.globalEventTarget.removeEventListener('yjs-encrypted', this.keysEventListener)
     this.globalEventTarget.removeEventListener('yjs-decrypted', this.keysEventListener)
     this.globalEventTarget.removeEventListener('yjs-shared-key', this.keysEventListener)
@@ -450,11 +452,13 @@ export default class KeysDialog extends Dialog {
           const renderKey = () => KeysDialog.renderKey(epoch, keyContainer, i, false, hasChecked, isDefault)
           let key
           if ((key = div.querySelector(`[epoch='${epoch}']`))) {
+            // key is loaded
             if (typeof key.update === 'function') {
             // dialogWasClosed gives indication to provider updateOrder
               key.update(keyContainer, i, dialogWasClosed)
               key.classList[isDefault ? 'add' : 'remove']('is-default')
             } else {
+              // load template tag is waiting for intersection
               key.outerHTML = renderKey()
             }
           } else {
