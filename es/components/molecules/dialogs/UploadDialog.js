@@ -1,5 +1,6 @@
 // @ts-check
 import Dialog from '../../../../../web-components-toolbox/src/es/components/molecules/dialog/Dialog.js'
+import {isSafariMacIos} from '../../../../../Helpers.js'
 
 /* global Environment */
 /* global DataTransfer */
@@ -29,8 +30,9 @@ export default class UploadDialog extends Dialog {
     }
 
     this.inputChangeEventListener = event => {
+      const fileInput = this.fileInput || event.composedPath()[0]
       let files
-      if (this.fileInput.files.length && (files = Array.from(this.fileInput.files).reduce((acc, file) => {
+      if (fileInput.files.length && (files = Array.from(fileInput.files).reduce((acc, file) => {
         if (file.size) acc.push(file)
         return acc
       }, [])).length) {
@@ -43,11 +45,35 @@ export default class UploadDialog extends Dialog {
           this.removeAttribute('large-payload')
         }
       } else {
-        this.fileInput.value = ''
+        fileInput.value = ''
         this.classList.remove('valid')
         this.uploadButton.style.display = 'none' // force refresh on firefox, has a dialog top layer bug
         this.removeAttribute('large-payload')
       }
+    }
+
+    // ios devices have issues that the 'change' event triggers when the element is in a dialog or web component, so we shortly move it to document.body
+    this.inputClickEventListener = event => {
+      const fileInput = this.fileInput
+      document.body.appendChild(fileInput)
+      const changeEventListener = event => {
+        this.fileInputParent.appendChild(fileInput)
+        fileInput.removeEventListener('blur', blurEventListener)
+        fileInput.removeEventListener('cancel', cancelEventListener)
+      }
+      const blurEventListener = event => {
+        this.fileInputParent.appendChild(fileInput)
+        fileInput.removeEventListener('change', changeEventListener)
+        fileInput.removeEventListener('cancel', cancelEventListener)
+      }
+      const cancelEventListener = event => {
+        this.fileInputParent.appendChild(fileInput)
+        fileInput.removeEventListener('change', changeEventListener)
+        fileInput.removeEventListener('blur', blurEventListener)
+      }
+      fileInput.addEventListener('change', changeEventListener, {once: true})
+      fileInput.addEventListener('blur', blurEventListener, {once: true})
+      fileInput.addEventListener('cancel', cancelEventListener, {once: true})
     }
 
     this.clickCancelEventListener = event => {
@@ -244,6 +270,8 @@ export default class UploadDialog extends Dialog {
     const result = super.connectedCallback()
     this.fileInput.addEventListener('change', this.inputChangeEventListener)
     this.fileInput.addEventListener('blur', this.inputChangeEventListener) // some phones did not register the change event, now we force some reevaluation on blur
+    this.fileInput.addEventListener('cancel', this.inputChangeEventListener)
+    if (isSafariMacIos()) this.fileInput.addEventListener('click', this.inputClickEventListener)
     this.cancelButton.addEventListener('click', this.clickCancelEventListener)
     this.uploadButton.addEventListener('click', this.clickUploadEventListener)
     this.uploadButtonNext.addEventListener('click', this.clickUploadNextEventListener)
@@ -257,6 +285,8 @@ export default class UploadDialog extends Dialog {
     super.disconnectedCallback()
     this.fileInput.removeEventListener('change', this.inputChangeEventListener)
     this.fileInput.removeEventListener('blur', this.inputChangeEventListener) // some phones did not register the change event, now we force some reevaluation on blur
+    this.fileInput.removeEventListener('cancel', this.inputChangeEventListener)
+    if (isSafariMacIos()) this.fileInput.removeEventListener('click', this.inputClickEventListener)
     this.cancelButton.removeEventListener('click', this.clickCancelEventListener)
     this.uploadButton.removeEventListener('click', this.clickUploadEventListener)
     this.uploadButtonNext.removeEventListener('click', this.clickUploadNextEventListener)
@@ -440,7 +470,7 @@ export default class UploadDialog extends Dialog {
         <h4 id=title-default>Upload:</h4>
         <h4 id=title-downloading>Downloading:</h4>
         <section files>
-          <div>
+          <div id=file-input-parent>
             <p>Choose, drop or paste files here:</p>
             <input id=file-input type=file multiple required />
           </div>
@@ -524,6 +554,10 @@ export default class UploadDialog extends Dialog {
         name: 'chat-a-key-status'
       }
     ])
+  }
+
+  get fileInputParent () {
+    return this.root.querySelector('#file-input-parent')
   }
 
   get fileInput () {
