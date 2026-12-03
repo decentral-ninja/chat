@@ -1,6 +1,6 @@
 // @ts-check
 import Dialog from '../../../../../web-components-toolbox/src/es/components/molecules/dialog/Dialog.js'
-import {isSafariMacIos} from '../../../../../Helpers.js'
+//import {isSafariMacIos} from '../../../../../Helpers.js'
 
 /* global Environment */
 /* global DataTransfer */
@@ -271,7 +271,8 @@ export default class UploadDialog extends Dialog {
     this.fileInput.addEventListener('change', this.inputChangeEventListener)
     this.fileInput.addEventListener('blur', this.inputChangeEventListener) // some phones did not register the change event, now we force some reevaluation on blur
     this.fileInput.addEventListener('cancel', this.inputChangeEventListener)
-    if (isSafariMacIos()) this.fileInput.addEventListener('click', this.inputClickEventListener)
+    // has to be investigated more detailed
+    //if (isSafariMacIos()) this.fileInput.addEventListener('click', this.inputClickEventListener)
     this.cancelButton.addEventListener('click', this.clickCancelEventListener)
     this.uploadButton.addEventListener('click', this.clickUploadEventListener)
     this.uploadButtonNext.addEventListener('click', this.clickUploadNextEventListener)
@@ -286,7 +287,7 @@ export default class UploadDialog extends Dialog {
     this.fileInput.removeEventListener('change', this.inputChangeEventListener)
     this.fileInput.removeEventListener('blur', this.inputChangeEventListener) // some phones did not register the change event, now we force some reevaluation on blur
     this.fileInput.removeEventListener('cancel', this.inputChangeEventListener)
-    if (isSafariMacIos()) this.fileInput.removeEventListener('click', this.inputClickEventListener)
+    //if (isSafariMacIos()) this.fileInput.removeEventListener('click', this.inputClickEventListener)
     this.cancelButton.removeEventListener('click', this.clickCancelEventListener)
     this.uploadButton.removeEventListener('click', this.clickUploadEventListener)
     this.uploadButtonNext.removeEventListener('click', this.clickUploadNextEventListener)
