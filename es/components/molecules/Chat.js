@@ -533,16 +533,16 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     })))).user
+    // NOTE: Make an automatic search through Object.keys(user) matching publicKey... === textObj.sharedEncrypted.key?.derived?.privateKeyEpoch 
     let publicKey
     try {
-      publicKey = JSON.parse(user.publicKey)
-    } catch (error) {
-      return console.warn('Users publicKey is broken!', user)
-    }
+      if (user.publicKey) publicKey = JSON.parse(user.publicKey)
+    } catch (error) {}
     let publicKey384
     try {
       if (user.publicKey384) publicKey384 = JSON.parse(user.publicKey384)
     } catch (error) {}
+    if (!publicKey && !publicKey384) return console.warn('Users publicKey is broken!', user)
     // check if there is already a default key
     const defaultKeyContainer = await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-active-room-default-key', {
       detail: {
@@ -557,7 +557,12 @@ export default class Chat extends Resize() {
       detail: {
         resolve,
         encrypted: textObj.sharedEncrypted,
-        publicKey: publicKey384 || publicKey,
+        // the sender of the key encrypts it with private and public key, we the receiver decrypt with their public (key.derived.privateKeyEpoch) and our private key
+        publicKey: textObj.sharedEncrypted.key?.derived?.privateKeyEpoch === publicKey384?.epoch
+          ? publicKey384
+          : textObj.sharedEncrypted.key?.derived?.privateKeyEpoch === publicKey?.epoch
+            ? publicKey
+            : publicKey384 || publicKey,
         dispatch: true,
         setActiveRoomDefaultKey: !defaultKeyContainer
       },
