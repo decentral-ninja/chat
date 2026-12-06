@@ -40,11 +40,15 @@ export default class KeyRequestMessage extends Shadow() {
       } catch (error) {
         return console.warn('Users publicKey is broken!', user)
       }
+      let publicKey384
+      try {
+        if (user.publicKey384) publicKey384 = JSON.parse(user.publicKey384)
+      } catch (error) {}
       const shared = await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-share-key', {
         detail: {
           resolve,
           key: this.keyContainer,
-          publicKey
+          publicKey: publicKey384 || publicKey
         },
         bubbles: true,
         cancelable: true,

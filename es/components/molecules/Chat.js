@@ -539,6 +539,10 @@ export default class Chat extends Resize() {
     } catch (error) {
       return console.warn('Users publicKey is broken!', user)
     }
+    let publicKey384
+    try {
+      if (user.publicKey384) publicKey384 = JSON.parse(user.publicKey384)
+    } catch (error) {}
     // check if there is already a default key
     const defaultKeyContainer = await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-active-room-default-key', {
       detail: {
@@ -553,7 +557,7 @@ export default class Chat extends Resize() {
       detail: {
         resolve,
         encrypted: textObj.sharedEncrypted,
-        publicKey,
+        publicKey: publicKey384 || publicKey,
         dispatch: true,
         setActiveRoomDefaultKey: !defaultKeyContainer
       },

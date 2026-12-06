@@ -470,7 +470,7 @@ export default class User extends Intersection() {
             <template>${JSON.stringify({ connectedUsers: user[key] })}</template>
           </chat-m-connected-users>
         `
-        : key === 'publicKey'
+        : key === 'publicKey' || key === 'publicKey384'
           ? /* html */`
             <chat-a-glide-to-reveal>
               <style protected>
@@ -479,7 +479,7 @@ export default class User extends Intersection() {
                   --ul-max-height: 2.5em;
                 }
               </style>
-              <template>${JSON.stringify(user.publicKey)}</template>
+              <template>${JSON.stringify(key === 'publicKey' ? user.publicKey : user.publicKey384)}</template>
             </chat-a-glide-to-reveal>
           `
           : key === 'nickname'
