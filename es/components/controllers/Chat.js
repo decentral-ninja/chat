@@ -25,8 +25,8 @@ import { WebWorker } from '../../../../event-driven-web-components-prototypes/sr
   },
   decrypted?: boolean,
   type?: string,
-  src?: string,
-  id?: string,
+  src?: string, // is iframeSrc
+  id?: string, // share provider
   answered?: true,
   requested?: true
  }} TextObj

@@ -30,8 +30,8 @@ import { Intersection } from '../../../../../event-driven-web-components-prototy
   },
   decrypted?: boolean,
   type?: string,
-  src?: string,
-  id?: string,
+  src?: string, // is iframeSrc
+  id?: string, // share provider
   answered?: true,
   requested?: true
  }} TextObjDeleted
@@ -48,6 +48,8 @@ import { Intersection } from '../../../../../event-driven-web-components-prototy
 export default class Message extends WebWorker(Intersection()) {
   /** @type {Promise<import("../../controllers/Chat.js").TextObj | TextObjDeleted>} */
   #textObj
+  /** @type {string} */
+  #decryptedObjText
 
   constructor (options = {}, ...args) {
     super({ importMetaUrl: import.meta.url, tabindex: 'no-tabindex', intersectionObserverInit: {}, ...options }, ...args)
@@ -74,7 +76,7 @@ export default class Message extends WebWorker(Intersection()) {
                   ? 'encrypted'
                   : 'default'
               }"
-            ><template>${JSON.stringify(textObj)}</template></chat-m-message-dialog>
+            ><template>${JSON.stringify({...textObj, text: this.#decryptedObjText || textObj.text})}</template></chat-m-message-dialog>
           `
           // @ts-ignore
           this.dialog.dialogPromise.then(async dialog => dialog.querySelector('h4').insertAdjacentHTML('afterend', /* html */`<chat-m-message update-on-intersection timestamp="${this.getAttribute('timestamp') || ''}" uid='${this.getAttribute('uid') || ''}'${this.hasAttribute('self') ? ' self' : ''}${this.textObj.hasError ? ' no-update' : ''} no-dialog show-reply-to next-show-reply-to="true" reply-to-max-height="30dvh">
@@ -500,6 +502,7 @@ export default class Message extends WebWorker(Intersection()) {
             textObjSync.src = decryptedObj.src
             // DON'T feed back the translated state, this.textObj is before decryption
             //this.textObj = Promise.resolve(textObjSync)
+            this.#decryptedObjText = decryptedObj.text
           } catch (error) {
             textObjSync.text = decrypted.text
           }
