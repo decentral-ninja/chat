@@ -142,6 +142,12 @@ export default class UploadDialog extends Dialog {
       this.dispatchEvent(new CustomEvent('chat-input-upload', {
         detail: {
           files: this.fileInput.files,
+          webtorrentTrackers: typeof this.webtorrentTrackers?.inputField?.value === 'string'
+            ? this.webtorrentTrackers.inputField.value.split(',')
+            : [],
+          ipfsTrackers: typeof this.ipfsTrackers?.inputField?.value === 'string'
+            ? this.ipfsTrackers.inputField.value.split(',')
+            : [],
           encrypt: this.encryptionCheckbox.checked,
           pause: !this.notPauseCheckbox.checked, // not pause when checked
           text: this.textarea.value,
@@ -479,6 +485,21 @@ export default class UploadDialog extends Dialog {
             <div class=desktop-spacer>&nbsp;</div>
             <p class=font-size-tiny>Preferably choose one file for upload. Public IPFS gateways often limit one upload to 20MB. DCN is hosting it's own IPFS Gateway (@peerweb.site), <a href="?page=/" route target="_self">please support us to improve file upload performance</a>.<br>Alternatively, use <a href="https://wormhole.app/" target=_blank>wormhole</a> to share large files. </p>
           </div>
+          <br>
+          <div>
+            <div>Trackers:</div>
+            <wct-details id=manual-trackers namespace="details-default-">
+              <details>
+                <summary>
+                  <h4>Set webtorrent- and IPFS- trackers manually</h4>
+                </summary>
+                <div>
+                  <wct-input inputId="webtorrent-trackers" value="${this.getAttribute('webtorrent-trackers') || ''}" placeholder='webtorrent trackers separated with a "," and no spaces in between' namespace="wct-input-" namespace-fallback force></wct-input>
+                  <wct-input inputId="ipfs-trackers" value="${this.getAttribute('ipfs-trackers') || ''}" placeholder='IPFS trackers separated with a "," and no spaces in between' namespace="wct-input-" namespace-fallback force></wct-input>
+                </div>
+              </details>
+            </wct-details>
+          </div>
         </section>
         <hr>
         <section encryption>
@@ -533,6 +554,8 @@ export default class UploadDialog extends Dialog {
         </section>
       </dialog>
     `
+    if (this.getAttribute('webtorrent-trackers')) this.webtorrentTrackers.inputFieldPromise.then(inputField => inputField.value = decodeURIComponent(this.getAttribute('webtorrent-trackers')))
+    if (this.getAttribute('ipfs-trackers')) this.ipfsTrackers.inputFieldPromise.then(inputField => inputField.value = decodeURIComponent(this.getAttribute('ipfs-trackers')))
     return this.fetchModules([
       {
         // @ts-ignore
@@ -543,6 +566,16 @@ export default class UploadDialog extends Dialog {
         // @ts-ignore
         path: `${this.importMetaUrl}../../atoms/iconMdx/IconMdx.js?${Environment?.version || ''}`,
         name: 'wct-icon-mdx'
+      },
+      {
+        // @ts-ignore
+        path: `${this.importMetaUrl}../../molecules/details/Details.js?${Environment?.version || ''}`,
+        name: 'wct-details'
+      },
+      {
+        // @ts-ignore
+        path: `${this.importMetaUrl}../../atoms/input/Input.js?${Environment?.version || ''}`,
+        name: 'wct-input'
       },
       {
         // @ts-ignore
@@ -567,6 +600,14 @@ export default class UploadDialog extends Dialog {
 
   get allFileInputs () {
     return Array.from(this.root.querySelectorAll('input, textarea'))
+  }
+
+  get webtorrentTrackers () {
+    return this.root.querySelector('#manual-trackers')?.root.querySelector('[inputId=webtorrent-trackers]')
+  }
+
+  get ipfsTrackers () {
+    return this.root.querySelector('#manual-trackers')?.root.querySelector('[inputId=ipfs-trackers]')
   }
 
   get encryptionCheckbox () {

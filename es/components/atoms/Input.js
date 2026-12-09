@@ -1,5 +1,6 @@
 // @ts-check
 import { Shadow } from '../../../../event-driven-web-components-prototypes/src/Shadow.js'
+import { escapeHTML } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 
 /* global CustomEvent */
 /* global self */
@@ -66,7 +67,7 @@ export default class Input extends Shadow() {
       this.uploadDialog.show('show-modal')
     }
 
-    this.chatInputUploadEventListener = event => this.uploadFiles(event.detail.files, event.detail.encrypt, event.detail.pause, event.detail.text, event.detail.send, event.detail.callback)
+    this.chatInputUploadEventListener = event => this.uploadFiles(event.detail.files, event.detail.encrypt, event.detail.pause, event.detail.text, event.detail.send, event.detail.callback, event.detail.webtorrentTrackers, event.detail.ipfsTrackers)
 
     this.chatInputUploadNextEventListener = event => {
       if (event.detail?.target === this.uploadDialog) this.resetUploadDialog(event.detail.open === undefined ? true : event.detail.open)
@@ -560,7 +561,7 @@ export default class Input extends Shadow() {
     }
   }
 
-  async uploadFiles (files, encrypt = true, pause = false, text = '', send = true, callback = (status, detail) => {}) {
+  async uploadFiles (files, encrypt = true, pause = false, text = '', send = true, callback = (status, detail) => {}, webtorrentTrackers = [], ipfsTrackers = []) {
     if (!files?.length) return
     const uid = await this.uid
     const room = await (await this.roomPromise).room
@@ -569,7 +570,7 @@ export default class Input extends Shadow() {
     let keyEpoch = null
     let iv = null
     const seedingDoneFunctions = []
-    const keyContainer = encrypt
+    const keyContainer = encrypt === true
       ? await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-active-room-default-key', {
         detail: {
           resolve
@@ -578,7 +579,17 @@ export default class Input extends Shadow() {
         cancelable: true,
         composed: true
       })))
-      : null
+      : typeof encrypt === 'string'
+        ? new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
+          detail: {
+            resolve,
+            epoch: encrypt
+          },
+          bubbles: true,
+          cancelable: true,
+          composed: true
+        })))
+        : null
     callback('accepted', {}) // eslint-disable-line
     if (keyContainer) {
       callback('encrypting', {}) // eslint-disable-line
@@ -677,6 +688,7 @@ export default class Input extends Shadow() {
         detail: {
           torrent,
           noUpload: pause,
+          gateways: ipfsTrackers,
           input: files,
           resolveCid: resolve,
           dispatchCid: false,
@@ -690,7 +702,15 @@ export default class Input extends Shadow() {
     }).then(([torrent, cid]) => {
       callback(pause ? 'torrent-paused' : 'ipfs-cid-done', { torrent, cid }) // eslint-disable-line
       if (text.includes(this.textarea.value)) this.textarea.value = ''
-      this.textarea.value += `${torrent.magnetURI}${cid ? `&cid=${cid}` : ''}${keyEpoch ? `&key-epoch=${encodeURIComponent(keyEpoch)}` : ''}${iv ? `&iv=${encodeURIComponent(iv)}` : ''} ${text}`
+      const reduceToLink = (propName) => (acc, curr) => {
+        try {
+          new URL(curr)
+          return `${acc}&${propName}=${encodeURIComponent(curr)}`
+        } catch (error) {
+          return acc
+        }
+      }
+      this.textarea.value += `${torrent.magnetURI}${webtorrentTrackers.reduce(reduceToLink('tr'), '')}${cid ? `&cid=${cid}` : ''}${ipfsTrackers.reduce(reduceToLink('tri'), '')}${keyEpoch ? `&key-epoch=${encodeURIComponent(keyEpoch)}` : ''}${iv ? `&iv=${encodeURIComponent(iv)}` : ''} ${text}`
       const result = this.textarea.value
       if (send) {
         this.sendEventListener(undefined, this.textarea)
@@ -740,6 +760,8 @@ export default class Input extends Shadow() {
     if (this.uploadDialog) {
       const checked = this.uploadDialog.encryptionCheckbox.checked
       const notPauseChecked = this.uploadDialog.notPauseCheckbox.checked
+      const webtorrentTrackers = encodeURIComponent(this.uploadDialog.webtorrentTrackers.inputField.value)
+      const ipfsTrackers = encodeURIComponent(this.uploadDialog.ipfsTrackers.inputField.value)
       this.uploadDialog.remove()
       const div = document.createElement('div')
       div.innerHTML = /* html */`
@@ -748,6 +770,8 @@ export default class Input extends Shadow() {
           ${checked ? 'encryption-checked' : ''}
           ${notPauseChecked ? 'not-pause-checked' : ''}
           ${open ? 'open=show-modal' : ''}
+          ${webtorrentTrackers ? `webtorrent-trackers="${escapeHTML(webtorrentTrackers)}"` : ''}
+          ${ipfsTrackers ? `ipfs-trackers="${escapeHTML(ipfsTrackers)}"` : ''}
         ></chat-m-upload-dialog>
       `
       this.root.appendChild(div.children[0])
