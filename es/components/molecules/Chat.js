@@ -608,10 +608,10 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     }))
-    // my publicKeyEpoch; because the key was shared with a derived key from my publicKey and the sharers privateKey
+    // my publicKeyEpoch; because the key was shared with a derived key from my publicKeyEpoch and the sharers privateKey
     const receiverPublicKeyEpoch = textObj.sharedEncrypted?.key?.derived?.publicKeyEpoch
     // only delete the other answer messages sent to my publicKey
-    if (receiverPublicKeyEpoch) keyAnswerTextObjs = keyAnswerTextObjs.filter(keyAnswerTextObj => receiverPublicKeyEpoch === keyAnswerTextObj.sharedEncrypted?.key?.derived?.publicKey)
+    if (receiverPublicKeyEpoch) keyAnswerTextObjs = keyAnswerTextObjs.filter(keyAnswerTextObj => receiverPublicKeyEpoch === keyAnswerTextObj.sharedEncrypted?.key?.derived?.publicKeyEpoch)
     keyAnswerTextObjs.forEach(keyAnswerTextObj => this.dispatchEvent(new CustomEvent('chat-delete', {
       detail: {
         ...keyAnswerTextObj,
