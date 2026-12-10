@@ -580,7 +580,7 @@ export default class Input extends Shadow() {
         composed: true
       })))
       : typeof encrypt === 'string'
-        ? new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
+        ? await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
           detail: {
             resolve,
             epoch: encrypt

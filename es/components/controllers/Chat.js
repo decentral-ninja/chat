@@ -162,7 +162,7 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
           : event.detail.noDefaultEncryption
             ? null
             : typeof event.detail.encrypt === 'string'
-              ? new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
+              ? await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
                 detail: {
                   resolve,
                   epoch: event.detail.encrypt
