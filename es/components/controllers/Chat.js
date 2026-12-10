@@ -161,14 +161,24 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
           })))
           : event.detail.noDefaultEncryption
             ? null
-            : await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-active-room-default-key', {
-              detail: {
-                resolve
-              },
-              bubbles: true,
-              cancelable: true,
-              composed: true
-            })))
+            : typeof event.detail.encrypt === 'string'
+              ? new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
+                detail: {
+                  resolve,
+                  epoch: event.detail.encrypt
+                },
+                bubbles: true,
+                cancelable: true,
+                composed: true
+              })))
+              : await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-active-room-default-key', {
+                detail: {
+                  resolve
+                },
+                bubbles: true,
+                cancelable: true,
+                composed: true
+              })))
         if (keyContainer) {
           /** @type {{keyContainers: import('../../../../event-driven-web-components-prototypes/src/controllers/Crypto.js').JSON_WEB_KEY_TO_CRYPTOKEY_ERROR | import('../../../../event-driven-web-components-yjs/src/es/controllers/Keys.js').KEY_CONTAINERS | null, encrypted: import('../../../../event-driven-web-components-prototypes/src/controllers/Crypto.js').ENCRYPTED | import('../../../../event-driven-web-components-prototypes/src/controllers/Crypto.js').ENCRYPTED_ERROR | import('../../../../event-driven-web-components-prototypes/src/controllers/Crypto.js').JSON_WEB_KEY_TO_CRYPTOKEY_ERROR}} */
           const { encrypted } = await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-encrypt', {
