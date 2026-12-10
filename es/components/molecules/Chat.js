@@ -589,7 +589,7 @@ export default class Chat extends Resize() {
       composed: true
     })))
     // delete unneeded answer key messages
-    const keyAnswerTextObjs = await new Promise(resolve => this.dispatchEvent(new CustomEvent('chat-find', {
+    let keyAnswerTextObjs = await new Promise(resolve => this.dispatchEvent(new CustomEvent('chat-find', {
       detail: {
         resolve,
         propNames: 'key.epoch',
@@ -608,6 +608,10 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     }))
+    // my publicKeyEpoch; because the key was shared with a derived key from my publicKey and the sharers privateKey
+    const receiverPublicKeyEpoch = textObj.sharedEncrypted?.key?.derived?.publicKeyEpoch
+    // only delete the other answer messages sent to my publicKey
+    if (receiverPublicKeyEpoch) keyAnswerTextObjs = keyAnswerTextObjs.filter(keyAnswerTextObj => receiverPublicKeyEpoch === keyAnswerTextObj.sharedEncrypted?.key?.derived?.publicKey)
     keyAnswerTextObjs.forEach(keyAnswerTextObj => this.dispatchEvent(new CustomEvent('chat-delete', {
       detail: {
         ...keyAnswerTextObj,
