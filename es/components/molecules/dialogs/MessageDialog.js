@@ -45,6 +45,7 @@ export default class MessageDialog extends Dialog {
 
     this.clickReplyEventListener = async event => {
       this.removeAttribute('deleted')
+      this.messageClone.removeAttribute('deleted')
       this.dispatchEvent(new CustomEvent('reply-to-message', {
         detail: {
           textObj: await this.messageClone.textObj,
