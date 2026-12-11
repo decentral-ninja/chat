@@ -80,7 +80,7 @@ export default class MessageDialog extends Dialog {
   disconnectedCallback () {
     super.disconnectedCallback()
     if (this.replyEl) this.replyEl.removeEventListener('click', this.clickReplyEventListener)
-    if (this.hasAttribute('self') && this.deleteEl) this.deleteEl.removeEventListener('click', this.clickDeleteEventListener)
+    if ((this.hasAttribute('self') || this.getAttribute('type') === 'key-request') && this.deleteEl) this.deleteEl.removeEventListener('click', this.clickDeleteEventListener)
     this.removeEventListener('message-rendered', this.messageRenderedEventListener)
     this.close()
   }
