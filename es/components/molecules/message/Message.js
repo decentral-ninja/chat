@@ -221,7 +221,7 @@ export default class Message extends WebWorker(Intersection()) {
       // NOTE: this Error can be triggered by corrupt html. Expl.: <img src="" \"> which as object can be JSON stringified and parsed but at molecules/Chat.js breaks it after inserting the corrupt html string into the <template> tag
       // @ts-ignore
       this.textObj = Promise.resolve({
-        self: this.hasAttribute('self'),
+        isSelf: this.hasAttribute('self'),
         updatedNickname: 'Error',
         text: `Could not parse this message. ${this.hasAttribute('self') ? 'Please, delete the message and reenter it newly!' : 'The owner shall delete the message and reenter it newly!'}`,
         // @ts-ignore
