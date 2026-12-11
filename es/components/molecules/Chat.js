@@ -11,7 +11,7 @@ import { scrollElIntoView } from '../../../../event-driven-web-components-protot
  * The chat view
  *
  * @export
- * @class Providers
+ * @class Chat
  */
 export default class Chat extends Resize() {
   constructor (options = {}, ...args) {
