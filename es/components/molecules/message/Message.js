@@ -581,7 +581,7 @@ export default class Message extends WebWorker(Intersection()) {
         <chat-m-message part="reply-to-li" timestamp="${
             // @ts-ignore
             self.Environment?.timestampNamespace || 't_'
-          }${textObj.replyTo?.timestamp}"${updatedTextObj?.isSelf ? ' self' : ''} no-dialog width="calc(100% - 0.2em)" box-shadow="2px 2px 5px var(--message-li-box-shadow, var(--color-black))"${this.getAttribute('next-show-reply-to') === 'true' ? ' show-reply-to next-show-reply-to="true"' : ''}>
+          }${Number(textObj.replyTo?.timestamp) || ''}"${updatedTextObj?.isSelf ? ' self' : ''} no-dialog width="calc(100% - 0.2em)" box-shadow="2px 2px 5px var(--message-li-box-shadow, var(--color-black))"${this.getAttribute('next-show-reply-to') === 'true' ? ' show-reply-to next-show-reply-to="true"' : ''}>
           <template>${escapeHTML(JSON.stringify(updatedTextObj))}</template>
         </chat-m-message>
       `)

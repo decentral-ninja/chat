@@ -61,7 +61,8 @@ export default class Chat extends Resize() {
         // @ts-ignore
         this.getMainScrollElDetail().then(mainScrollElDetail => (self.mainScrollElement = mainScrollElDetail.el))
         // Attention: NO async here when appending to the dom!
-        textObjs.sort((a, b) => a.timestamp - b.timestamp).forEach((textObj, i, textObjs) => {
+        const isValidTextObj = textObj => Number.isFinite(textObj.timestamp) && /^\{"epoch":\d+,"uuid":"[\da-f-]+"\}$/.test(textObj.uid)
+        textObjs.filter(isValidTextObj).sort((a, b) => a.timestamp - b.timestamp).forEach((textObj, i, textObjs) => {
           // @ts-ignore
           const timestamp = `${self.Environment?.timestampNamespace || 't_'}${textObj.timestamp}`
           wasLastMessage = textObjs.length === i + 1
