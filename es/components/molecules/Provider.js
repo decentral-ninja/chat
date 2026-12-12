@@ -123,8 +123,8 @@ export default class Provider extends Intersection() {
             <chat-m-share-dialog
               namespace="dialog-top-slide-in-"
               open="show-modal"
-              href="${shareValue}"
-              href-title="provider - ${shareValue}"
+              href="${escapeHTML(shareValue)}"
+              href-title="provider - ${escapeHTML(shareValue)}"
               chat-add-type="share-provider"
               chat-add-id="${this.getAttribute('id')}"
               no-navigator-share

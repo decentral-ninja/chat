@@ -180,12 +180,12 @@ export default class ShareDialog extends Dialog {
     return Promise.all([
       this.getLocationHref(this.hasAttribute('take-snapshot-on-render') || undefined).then(locationHref => {
         this.root.querySelector('dialog').insertAdjacentHTML('beforeend', /* html */`
-          <p><wct-qr-code-svg namespace="qr-code-svg-default-" data='${locationHref}'></wct-qr-code-svg></p>
-          <textarea>${locationHref}</textarea>
+          <p><wct-qr-code-svg namespace="qr-code-svg-default-" data='${escapeHTML(locationHref)}'></wct-qr-code-svg></p>
+          <textarea>${escapeHTML(locationHref)}</textarea>
           <div id="controls">
             <wct-dialog-clipboard id=clipboard title="copy" namespace="dialog-clipboard-default-">
               <wct-icon-mdx title=copy id="show-modal" icon-url="../../../../../../img/icons/copy.svg" size="2em"></wct-icon-mdx>
-              <template>${locationHref}</template>
+              <template>${escapeHTML(locationHref)}</template>
             </wct-dialog-clipboard>
             ${this.hasAttribute('is-active-room') || this.hasAttribute('no-share-in-chat') ? '' : '<wct-icon-mdx id=share-chat title="share in this chat" icon-url="../../../../../../img/icons/message-2-share.svg" size="2em"></wct-icon-mdx>'}
             ${typeof navigator.share === 'function' && !this.hasAttribute('no-navigator-share') ? '<wct-icon-mdx id=share-api title="share" icon-url="../../../../../../img/icons/share-3.svg" size="2em"></wct-icon-mdx>' : ''}
