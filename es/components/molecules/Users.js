@@ -468,7 +468,7 @@ export default class Users extends Shadow() {
         <wct-load-template-tag>
           <template>
             <chat-a-p2p-graph separator="${separator || ''}"${activeUid ? ` active='${activeUid}'` : ''}${showAllConnectedUsers ? ' connected-users' : ''}>
-              <template>${escapeHTML(stringifiedData)}</template>
+              <template>${escapeHTML(stringifiedData, true)}</template>
             </chat-a-p2p-graph>
           </template>
         </wct-load-template-tag>

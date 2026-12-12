@@ -734,7 +734,7 @@ export default class Providers extends WebWorker(Shadow()) {
         <wct-load-template-tag>
           <template>
             <chat-a-p2p-graph separator="${separator || ''}" providers>
-              <template>${escapeHTML(stringifiedData)}</template>
+              <template>${escapeHTML(stringifiedData, true)}</template>
             </chat-a-p2p-graph>
           </template>
         </wct-load-template-tag>
