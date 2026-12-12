@@ -36,7 +36,7 @@ export default class KeyName extends Shadow() {
     this.keyEventListener = async (event, keyPromise) => {
       keyContainer = event?.detail || await keyPromise
       if (keyContainer) {
-        this.keyNameEl.innerHTML = /* html */`<chat-a-key-name private name="${escapeHTML(keyContainer.private.name, true)}" epoch='${keyContainer.key.epoch}' no-avatar></chat-a-key-name>`
+        this.keyNameEl.innerHTML = /* html */`<chat-a-key-name private name="${escapeHTML(keyContainer.private.name, true)}" epoch='${escapeHTML(keyContainer.key.epoch)}' no-avatar></chat-a-key-name>`
         getHexColor(keyContainer.key.epoch).then(hex => {
           this.customStyle.textContent = /* css */`
             :host {

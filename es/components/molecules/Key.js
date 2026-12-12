@@ -333,8 +333,8 @@ export default class Key extends Intersection() {
           </a-icon-states>
         </div>
         <div style="grid-area: title">
-          <div><span class=name><span>Public name:</span><span class=font-size-tiny>(shared)</span></span>&nbsp;<chat-a-key-name public name="${escapeHTML(this.keyContainer.public.name)}" epoch='${this.keyContainer.key.epoch}'${this.keyContainer.private.origin.self ? '  is-editable' : ''}></chat-a-key-name></div>
-          <div><span class=name><span>Private name:</span><span class=font-size-tiny>(saved locally and not shared)</span></span>&nbsp;<chat-a-key-name private name="${escapeHTML(this.keyContainer.private.name)}" epoch='${this.keyContainer.key.epoch}' is-editable></chat-a-key-name></div>
+          <div><span class=name><span>Public name:</span><span class=font-size-tiny>(shared)</span></span>&nbsp;<chat-a-key-name public name="${escapeHTML(this.keyContainer.public.name)}" epoch='${escapeHTML(this.keyContainer.key.epoch)}'${this.keyContainer.private.origin.self ? '  is-editable' : ''}></chat-a-key-name></div>
+          <div><span class=name><span>Private name:</span><span class=font-size-tiny>(saved locally and not shared)</span></span>&nbsp;<chat-a-key-name private name="${escapeHTML(this.keyContainer.private.name)}" epoch='${escapeHTML(this.keyContainer.key.epoch)}' is-editable></chat-a-key-name></div>
         </div>
         <div style="grid-area: body">
           <wct-details id=origin namespace="details-default-" open-event-name='key-details-open-${this.getAttribute('epoch')}' animationend-event-name=wct-details-animationend>
@@ -349,7 +349,7 @@ export default class Key extends Intersection() {
                     <chat-a-room-name>
                       <template>${escapeHTML(JSON.stringify({ roomName: this.keyContainer.private.origin.room }))}</template>
                     </chat-a-room-name> - 
-                    <chat-a-nick-name ${this.keyContainer.private.origin.uid ? `uid='${this.keyContainer.private.origin.uid}'` : ''}${this.keyContainer.private.origin.nickname ? ` nickname='${escapeHTML(this.keyContainer.private.origin.nickname)}'` : ''}${this.keyContainer.private.origin.self ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name> - 
+                    <chat-a-nick-name ${this.keyContainer.private.origin.uid ? `uid='${escapeHTML(this.keyContainer.private.origin.uid)}'` : ''}${this.keyContainer.private.origin.nickname ? ` nickname='${escapeHTML(this.keyContainer.private.origin.nickname)}'` : ''}${this.keyContainer.private.origin.self ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name> - 
                     <span>${this.keyContainer.private.origin.self ? 'self made' : 'received'}:<br><time class="timestamp">${(new Date(this.keyContainer.private.origin.timestamp)).toLocaleString(navigator.language)}</time></span>
                   </div>
                 </div>
