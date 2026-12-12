@@ -23,7 +23,7 @@ export default class JitsiDialog extends Dialog {
 
     const superShowEventListener = this.showEventListener
     this.showEventListener = event => {
-      if (event.detail?.this?.hasAttribute('src') && JitsiDialog.isAllowedSrc(event.detail.this.hasAttribute('src'))) {
+      if (event.detail?.this?.hasAttribute('src') && JitsiDialog.isAllowedSrc(event.detail.this.getAttribute('src'))) {
         this.iframeSrc = event.detail?.this.getAttribute('src')
         this.link.setAttribute('href', this.iframeSrc)
         if (this.iframe && this.iframe.getAttribute('src') !== this.iframeSrc) this.iframe.setAttribute('src', this.iframeSrc)
