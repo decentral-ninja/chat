@@ -726,7 +726,7 @@ export default class Providers extends WebWorker(Shadow()) {
   }
 
   static renderP2pGraph (graph, data, separator, force = false) {
-    const stringifiedData = Providers.htmlPurify(JSON.stringify(Array.isArray(data) ? data : Array.from(data)), true)
+    const stringifiedData = escapeHTML(Providers.htmlPurify(JSON.stringify(Array.isArray(data) ? data : Array.from(data)), true))
     const isSame = graph.children[0]?.template.content.textContent === stringifiedData
     if (force || !isSame) {
       graph.setAttribute('style', `height: ${graph.offsetHeight}px;`)
@@ -734,7 +734,7 @@ export default class Providers extends WebWorker(Shadow()) {
         <wct-load-template-tag>
           <template>
             <chat-a-p2p-graph separator="${separator || ''}" providers>
-              <template>${escapeHTML(stringifiedData)}</template>
+              <template>${stringifiedData}</template>
             </chat-a-p2p-graph>
           </template>
         </wct-load-template-tag>
