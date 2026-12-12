@@ -2,7 +2,7 @@
 import { Shadow } from '../../../../event-driven-web-components-prototypes/src/Shadow.js'
 import { WebWorker } from '../../../../event-driven-web-components-prototypes/src/WebWorker.js'
 import { jsonStringifyMapUrlReplacer } from '../../../../Helpers.js'
-import { scrollElIntoView } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
+import { escapeHTML, scrollElIntoView } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 
 /* global Environment */
 /* global self */
@@ -722,7 +722,7 @@ export default class Providers extends WebWorker(Shadow()) {
    * @returns {string}
    */
   static renderProvider (id, name, i, providerData, roomName, active = false, providerHasPerformanceIssues = false) {
-    return /* html */`<wct-load-template-tag id=${id} no-css style="order: ${i};" copy-class-list ${active ? 'class=active' : ''}><template><chat-m-provider ${active ? 'class=active' : ''}><template>${JSON.stringify({ id, name, data: providerData, order: i, roomName, providerHasPerformanceIssues }, jsonStringifyMapUrlReplacer)}</template></chat-m-provider></template></wct-load-template-tag>`
+    return /* html */`<wct-load-template-tag id=${id} no-css style="order: ${i};" copy-class-list ${active ? 'class=active' : ''}><template><chat-m-provider ${active ? 'class=active' : ''}><template>${escapeHTML(JSON.stringify({ id, name, data: providerData, order: i, roomName, providerHasPerformanceIssues }, jsonStringifyMapUrlReplacer))}</template></chat-m-provider></template></wct-load-template-tag>`
   }
 
   static renderP2pGraph (graph, data, separator, force = false) {
@@ -734,7 +734,7 @@ export default class Providers extends WebWorker(Shadow()) {
         <wct-load-template-tag>
           <template>
             <chat-a-p2p-graph separator="${separator || ''}" providers>
-              <template>${stringifiedData}</template>
+              <template>${escapeHTML(stringifiedData)}</template>
             </chat-a-p2p-graph>
           </template>
         </wct-load-template-tag>

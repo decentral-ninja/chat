@@ -1,6 +1,6 @@
 // @ts-check
 import Dialog from '../../../../../web-components-toolbox/src/es/components/molecules/dialog/Dialog.js'
-import { scrollElIntoView } from '../../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
+import { scrollElIntoView, escapeHTML } from '../../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 
 /* global self */
 /* global Environment */
@@ -482,7 +482,7 @@ export default class KeysDialog extends Dialog {
    * @returns {string}
    */
   static renderKey (epoch, keyContainer, i, active, hasChecked, isDefault) {
-    return /* html */`<wct-load-template-tag epoch=${epoch} no-css style="order: ${i};" copy-class-list class="${active ? 'active' : ''}${active && (hasChecked || isDefault) ? ' ' : ''}${hasChecked ? 'no-checkbox' : ''}${hasChecked && isDefault ? ' ' : ''}${isDefault ? 'is-default' : ''}"><template><chat-m-key ${active ? 'class=active' : ''}><template>${JSON.stringify({ epoch, keyContainer, order: i })}</template></chat-m-key></template></wct-load-template-tag>`
+    return /* html */`<wct-load-template-tag epoch=${epoch} no-css style="order: ${i};" copy-class-list class="${active ? 'active' : ''}${active && (hasChecked || isDefault) ? ' ' : ''}${hasChecked ? 'no-checkbox' : ''}${hasChecked && isDefault ? ' ' : ''}${isDefault ? 'is-default' : ''}"><template><chat-m-key ${active ? 'class=active' : ''}><template>${escapeHTML(JSON.stringify({ epoch, keyContainer, order: i }))}</template></chat-m-key></template></wct-load-template-tag>`
   }
 
   /**

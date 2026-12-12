@@ -347,7 +347,7 @@ export default class Key extends Intersection() {
                 <div>
                   <div>
                     <chat-a-room-name>
-                      <template>${JSON.stringify({ roomName: this.keyContainer.private.origin.room })}</template>
+                      <template>${escapeHTML(JSON.stringify({ roomName: this.keyContainer.private.origin.room }))}</template>
                     </chat-a-room-name> - 
                     <chat-a-nick-name ${this.keyContainer.private.origin.uid ? `uid='${this.keyContainer.private.origin.uid}'` : ''}${this.keyContainer.private.origin.nickname ? ` nickname='${escapeHTML(this.keyContainer.private.origin.nickname)}'` : ''}${this.keyContainer.private.origin.self ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name> - 
                     <span>${this.keyContainer.private.origin.self ? 'self made' : 'received'}:<br><time class="timestamp">${(new Date(this.keyContainer.private.origin.timestamp)).toLocaleString(navigator.language)}</time></span>
@@ -402,7 +402,7 @@ export default class Key extends Intersection() {
           </wct-details>
           <p><wct-icon-mdx size="1em" no-hover title="generate" icon-url="../../../../../../img/icons/fold-down.svg"></wct-icon-mdx>JSONWEBKEY<wct-icon-mdx size="1em" no-hover title="generate" icon-url="../../../../../../img/icons/fold-down.svg"></wct-icon-mdx></p>
           <chat-a-glide-to-reveal>
-            <template>${JSON.stringify(this.keyContainer.key.jsonWebKey)}</template>
+            <template>${escapeHTML(JSON.stringify(this.keyContainer.key.jsonWebKey))}</template>
           </chat-a-glide-to-reveal>
         </div>
       </section>
@@ -482,7 +482,7 @@ export default class Key extends Intersection() {
         ${acc}
         <div>
           <chat-a-room-name>
-            <template>${JSON.stringify({ roomName: curr.room })}</template>
+            <template>${escapeHTML(JSON.stringify({ roomName: curr.room }))}</template>
           </chat-a-room-name> - 
           ${useNickName ? /* html */`<chat-a-nick-name ${curr.uid ? `uid='${curr.uid}'` : ''}${curr.nickname ? ` nickname='${escapeHTML(curr.nickname)}'` : ''}${curr.self ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name> - ` : ''}
           <span>${label}:<br><time class="timestamp">${(new Date(curr.timestamp)).toLocaleString(navigator.language)}</time></span>

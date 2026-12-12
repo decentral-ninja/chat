@@ -1,6 +1,7 @@
 // @ts-check
 import { Resize } from '../../../../event-driven-web-components-prototypes/src/Resize.js'
 import { scrollElIntoView } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
+import { escapeHTML } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 
 /* global Environment */
 /* global self */
@@ -442,7 +443,7 @@ export default class Chat extends Resize() {
       <wct-load-template-tag timestamp="${timestamp}" uid='${textObj.uid}'${includesMagnet}no-css copy-attributes intersectionObserverInit="{'rootMargin': '${self.innerHeight}px 0px ${self.innerHeight}px 0px'}" self-root-name="mainScrollElement">
         <template>
           <chat-m-message update-on-connected-callback intersection-event-name timestamp="${timestamp}" uid='${textObj.uid}'${textObj.isSelf ? ' self' : ''}${includesMagnet}${wasLastMessage ? ' was-last-message' : ''}${isUlEmpty ? ' first-render' : ''} show-reply-to>
-            <template>${JSON.stringify(textObj)}</template>
+            <template>${escapeHTML(JSON.stringify(textObj))}</template>
           </chat-m-message>
         </template>
       </wct-load-template-tag>

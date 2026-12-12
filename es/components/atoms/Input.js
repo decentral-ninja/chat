@@ -190,7 +190,7 @@ export default class Input extends Shadow() {
             <wct-menu-icon id="reply-close" no-aria class="open" namespace="menu-icon-close-" no-click></wct-menu-icon>
           </div>
           <chat-m-message timestamp="${event.detail.messageClone.getAttribute('timestamp')}"${event.detail.textObj.isSelf ? ' self' : ''} no-dialog>
-            <template>${JSON.stringify(event.detail.textObj)}</template>
+            <template>${escapeHTML(JSON.stringify(event.detail.textObj))}</template>
           </chat-m-message>
         `
         this.replyClose.addEventListener('click', event => this.clearReplyToSection(), { once: true })

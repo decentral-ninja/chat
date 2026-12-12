@@ -460,7 +460,7 @@ export default class Users extends Shadow() {
 
   // showAllConnectedUsers = false means to use mutuallyConnectedUsers
   static renderP2pGraph (graph, data, separator, activeUid, showAllConnectedUsers = false, force = false) {
-    const stringifiedData = JSON.stringify((Array.isArray(data) ? data : Array.from(data)).map(([key, user]) => [key, { connectedUsers: user.connectedUsers, isSelf: user.isSelf, mutuallyConnectedUsers: user.mutuallyConnectedUsers, nickname: user.nickname }]))
+    const stringifiedData = escapeHTML(JSON.stringify((Array.isArray(data) ? data : Array.from(data)).map(([key, user]) => [key, { connectedUsers: user.connectedUsers, isSelf: user.isSelf, mutuallyConnectedUsers: user.mutuallyConnectedUsers, nickname: user.nickname }])))
     const isSame = graph.children[0]?.template.content.textContent === stringifiedData
     if (force || !isSame) {
       graph.setAttribute('style', `height: ${graph.offsetHeight}px;`)
@@ -478,7 +478,7 @@ export default class Users extends Shadow() {
   }
 
   static async renderUserTableList (targetList, otherList, users, allUsers, newestMessage, areConnectedUsers, activeUid, anyUsersGraphIsIntersecting) {
-    const allUsersTemplate = /* html */`<template all-users>${JSON.stringify({ allUsers }, jsonStringifyMapUrlReplacer)}</template>`
+    const allUsersTemplate = /* html */`<template all-users>${escapeHTML(JSON.stringify({ allUsers }, jsonStringifyMapUrlReplacer))}</template>`
     const tempDiv = document.createElement('div')
     tempDiv.innerHTML = await Array.from(users).reduce(async (acc, [key, user], i) => {
       const isUpToDate = areConnectedUsers || user.uid === newestMessage?.uid || JSON.parse(user.awarenessEpoch || user.epoch).epoch >= newestMessage?.timestamp
@@ -487,7 +487,7 @@ export default class Users extends Shadow() {
         <wct-load-template-tag uid='${user.uid}'${activeUid === user.uid ? ' class=active' : ''} no-css style="order: ${i};" copy-class-list>
           <template>
             <chat-m-user uid='${user.uid}'${user.isSelf ? ' self' : ''}${activeUid === user.uid ? ' class=active' : ''}${isUpToDate ? ' is-up-to-date' : ''} hex-color="${(await getHexColor(user.uid))}">
-              <template user>${JSON.stringify({ user, order: i }, jsonStringifyMapUrlReplacer)}</template>
+              <template user>${escapeHTML(JSON.stringify({ user, order: i }, jsonStringifyMapUrlReplacer))}</template>
               ${allUsersTemplate}
             </chat-m-user>
           </template>

@@ -127,7 +127,7 @@ export default class Rooms extends Shadow() {
                 room-name="${escapeHTML(editKey)}"
                 li-count="${target.getAttribute('li-count')}"
               >
-                <template>${JSON.stringify(getRoomsResult.value)}</template>
+                <template>${escapeHTML(JSON.stringify(getRoomsResult.value))}</template>
               </chat-m-room-name-aka-dialog>
             `
             this.roomNameAkaDialogMap.set(editKey, div.children[0])
@@ -550,7 +550,7 @@ export default class Rooms extends Shadow() {
           return acc + /* html */`<wct-load-template-tag no-css copy-class-list><template><li id="${roomKeyIndex}" ${key === activeRoomName ? ' disabled' : ''}>
             <div>
               <chat-a-room-name route="${roomKeyIndex}" id="${roomKeyIndex}" mode=false>
-                <template>${JSON.stringify({ roomName: key, room: rooms.value[key], isActiveRoom: key === activeRoomName })}</template>
+                <template>${escapeHTML(JSON.stringify({ roomName: key, room: rooms.value[key], isActiveRoom: key === activeRoomName }))}</template>
               </chat-a-room-name>
               ${enteringNewRoom
                 ? ''

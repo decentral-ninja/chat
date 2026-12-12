@@ -809,7 +809,7 @@ export default class Provider extends Intersection() {
         ${origin.includes(this.roomNamePrefix)
           ? `
             <chat-a-room-name>
-              <template>${JSON.stringify({ roomName: origin })}</template>
+              <template>${escapeHTML(JSON.stringify({ roomName: origin }))}</template>
             </chat-a-room-name>
           `
           : `<span>${escapeHTML(origin)}</span>`

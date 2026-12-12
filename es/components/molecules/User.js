@@ -467,7 +467,7 @@ export default class User extends Intersection() {
       }${key === 'mutuallyConnectedUsers' || key === 'connectedUsers'
         ? /* html */`
           <chat-m-connected-users uid='${selfUid}' ${key === 'connectedUsers' ? 'show-lone-providers' : ''}>
-            <template>${JSON.stringify({ connectedUsers: user[key] })}</template>
+            <template>${escapeHTML(JSON.stringify({ connectedUsers: user[key] }))}</template>
           </chat-m-connected-users>
         `
         : key === 'publicKey' || key === 'publicKey384'
@@ -479,7 +479,7 @@ export default class User extends Intersection() {
                   --ul-max-height: 2.5em;
                 }
               </style>
-              <template>${JSON.stringify(key === 'publicKey' ? user.publicKey : user.publicKey384)}</template>
+              <template>${escapeHTML(JSON.stringify(key === 'publicKey' ? user.publicKey : user.publicKey384))}</template>
             </chat-a-glide-to-reveal>
           `
           : key === 'nickname'

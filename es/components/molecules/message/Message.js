@@ -76,11 +76,11 @@ export default class Message extends WebWorker(Intersection()) {
                   ? 'encrypted'
                   : 'default'
               }"
-            ><template>${JSON.stringify({...textObj, text: this.#decryptedObjText || textObj.text})}</template></chat-m-message-dialog>
+            ><template>${escapeHTML(JSON.stringify({...textObj, text: this.#decryptedObjText || textObj.text}))}</template></chat-m-message-dialog>
           `
           // @ts-ignore
           this.dialog.dialogPromise.then(async dialog => dialog.querySelector('h4').insertAdjacentHTML('afterend', /* html */`<chat-m-message update-on-intersection timestamp="${this.getAttribute('timestamp') || ''}" uid='${this.getAttribute('uid') || ''}'${this.hasAttribute('self') ? ' self' : ''}${this.textObj.hasError ? ' no-update' : ''} no-dialog show-reply-to next-show-reply-to="true" reply-to-max-height="30dvh">
-            <template>${JSON.stringify(textObj)}</template>
+            <template>${escapeHTML(JSON.stringify(textObj))}</template>
           </chat-m-message>`))
         })
       }
@@ -517,7 +517,7 @@ export default class Message extends WebWorker(Intersection()) {
     return Promise.all([
       textObjSync.deleted
         ? null
-        : this.webWorker(Message.processText, textObjSync, escapeHTML(await (await this.roomPromise).room), JSON.parse(JSON.stringify(location)), this.hasAttribute('no-dialog')).then(textObj => (this.textSpan.innerHTML = Message.htmlPurify(textObj.text))),
+        : this.webWorker(`${Message.processText.toLocaleString()}//import { escapeHTML } from '${this.importMetaUrl}../../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'`, textObjSync, escapeHTML(await (await this.roomPromise).room), JSON.parse(JSON.stringify(location)), this.hasAttribute('no-dialog')).then(textObj => (this.textSpan.innerHTML = Message.htmlPurify(textObj.text))),
       textObjSync.replyTo && this.hasAttribute('show-reply-to')
         ? this.renderReplyTo(textObjSync)
         : null,
@@ -582,7 +582,7 @@ export default class Message extends WebWorker(Intersection()) {
             // @ts-ignore
             self.Environment?.timestampNamespace || 't_'
           }${textObj.replyTo?.timestamp}"${updatedTextObj?.isSelf ? ' self' : ''} no-dialog width="calc(100% - 0.2em)" box-shadow="2px 2px 5px var(--message-li-box-shadow, var(--color-black))"${this.getAttribute('next-show-reply-to') === 'true' ? ' show-reply-to next-show-reply-to="true"' : ''}>
-          <template>${JSON.stringify(updatedTextObj)}</template>
+          <template>${escapeHTML(JSON.stringify(updatedTextObj))}</template>
         </chat-m-message>
       `)
     })
@@ -643,7 +643,7 @@ export default class Message extends WebWorker(Intersection()) {
   static processText (textObj, roomName, location, isInsideDialog = false) {
     if (textObj.encrypted && !textObj.decrypted) {
       textObj.text = /* html */`<chat-a-key-request-button>
-        <template>${JSON.stringify(textObj)}</template>
+        <template>${escapeHTML(JSON.stringify(textObj))}</template>
       </chat-a-key-request-button>`
       return textObj
     }
@@ -661,7 +661,7 @@ export default class Message extends WebWorker(Intersection()) {
         break
       case 'key-request':
         textObj.text = /* html */`<chat-a-key-request-message unknown ${textObj.answered ? ' answered' : ''}>
-          <template>${JSON.stringify(textObj)}</template>
+          <template>${escapeHTML(JSON.stringify(textObj))}</template>
         </chat-a-key-request-message>`
         break
       case 'key-answer':
