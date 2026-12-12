@@ -625,8 +625,8 @@ export default class Message extends WebWorker(Intersection()) {
         <div>
           <div>
             ${// @ts-ignore
-              textObj.encrypted ? /* html */`<chat-a-key-status epoch='${textObj.encrypted.key.epoch}' public-name="${escapeHTML(textObj.encrypted.key.public?.name || textObj.encrypted.public?.name)}" is-message-child ${isSelf ? 'self' : ''}></chat-a-key-status>` : ''}
-            ${textObj.deleted ? '' : /* html */`<chat-a-nick-name class="user" uid='${textObj.uid}' nickname="${escapeHTML(textObj.updatedNickname)}"${textObj.isSelf ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name>`}
+              textObj.encrypted ? /* html */`<chat-a-key-status epoch='${escapeHTML(textObj.encrypted.key.epoch)}' public-name="${escapeHTML(textObj.encrypted.key.public?.name || textObj.encrypted.public?.name)}" is-message-child ${isSelf ? 'self' : ''}></chat-a-key-status>` : ''}
+            ${textObj.deleted ? '' : /* html */`<chat-a-nick-name class="user" uid='${escapeHTML(textObj.uid)}' nickname="${escapeHTML(textObj.updatedNickname)}"${textObj.isSelf ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name>`}
           </div>
           ${hasAttributeNoDialog
             ? ''
