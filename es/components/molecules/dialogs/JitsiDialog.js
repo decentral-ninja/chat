@@ -23,7 +23,7 @@ export default class JitsiDialog extends Dialog {
 
     const superShowEventListener = this.showEventListener
     this.showEventListener = event => {
-      if (event.detail?.this && event.detail?.this.hasAttribute('src')) {
+      if (event.detail?.this?.hasAttribute('src') && JitsiDialog.isAllowedSrc(event.detail.this.hasAttribute('src'))) {
         this.iframeSrc = event.detail?.this.getAttribute('src')
         this.link.setAttribute('href', this.iframeSrc)
         if (this.iframe && this.iframe.getAttribute('src') !== this.iframeSrc) this.iframe.setAttribute('src', this.iframeSrc)
@@ -192,6 +192,15 @@ export default class JitsiDialog extends Dialog {
     this.setAttribute('stopped', '')
     this.removeAttribute('started')
     if (this.iframeWrapper) this.iframeWrapper.remove()
+  }
+
+  static isAllowedSrc (src) {
+    try {
+      const url = new URL(src)
+      return url.protocol.includes('http')
+    } catch (error) {
+      return false
+    }
   }
 
   get iframeWrapper () {
