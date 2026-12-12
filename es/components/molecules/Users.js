@@ -460,7 +460,7 @@ export default class Users extends Shadow() {
 
   // showAllConnectedUsers = false means to use mutuallyConnectedUsers
   static renderP2pGraph (graph, data, separator, activeUid, showAllConnectedUsers = false, force = false) {
-    const stringifiedData = escapeHTML(JSON.stringify((Array.isArray(data) ? data : Array.from(data)).map(([key, user]) => [key, { connectedUsers: user.connectedUsers, isSelf: user.isSelf, mutuallyConnectedUsers: user.mutuallyConnectedUsers, nickname: user.nickname }])))
+    const stringifiedData = JSON.stringify((Array.isArray(data) ? data : Array.from(data)).map(([key, user]) => [key, { connectedUsers: user.connectedUsers, isSelf: user.isSelf, mutuallyConnectedUsers: user.mutuallyConnectedUsers, nickname: user.nickname }]))
     const isSame = graph.children[0]?.template.content.textContent === stringifiedData
     if (force || !isSame) {
       graph.setAttribute('style', `height: ${graph.offsetHeight}px;`)
@@ -468,7 +468,7 @@ export default class Users extends Shadow() {
         <wct-load-template-tag>
           <template>
             <chat-a-p2p-graph separator="${separator || ''}"${activeUid ? ` active='${activeUid}'` : ''}${showAllConnectedUsers ? ' connected-users' : ''}>
-              <template>${stringifiedData}</template>
+              <template>${escapeHTML(stringifiedData)}</template>
             </chat-a-p2p-graph>
           </template>
         </wct-load-template-tag>
