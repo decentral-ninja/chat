@@ -726,7 +726,7 @@ export default class Providers extends WebWorker(Shadow()) {
   }
 
   static renderP2pGraph (graph, data, separator, force = false) {
-    const stringifiedData = escapeHTML(Providers.htmlPurify(JSON.stringify(Array.isArray(data) ? data : Array.from(data)), true))
+    const stringifiedData = escapeHTML(JSON.stringify(Array.isArray(data) ? data : Array.from(data)), true)
     const isSame = graph.children[0]?.template.content.textContent === stringifiedData
     if (force || !isSame) {
       graph.setAttribute('style', `height: ${graph.offsetHeight}px;`)
