@@ -67,7 +67,10 @@ export default class Input extends Shadow() {
       this.uploadDialog.show('show-modal')
     }
 
-    this.chatInputUploadEventListener = event => this.uploadFiles(event.detail.files, event.detail.encrypt, event.detail.pause, event.detail.text, event.detail.send, event.detail.callback, event.detail.webtorrentTrackers, event.detail.ipfsTrackers)
+    this.chatInputUploadEventListener = event => {
+      const result = this.uploadFiles(event.detail.files, event.detail.encrypt, event.detail.pause, event.detail.text, event.detail.send, event.detail.callback, event.detail.webtorrentTrackers, event.detail.ipfsTrackers)
+      if (typeof event.detail.resolve === 'function') event.detail.resolve(result)
+    }
 
     this.chatInputUploadNextEventListener = event => {
       if (event.detail?.target === this.uploadDialog) this.resetUploadDialog(event.detail.open === undefined ? true : event.detail.open)
