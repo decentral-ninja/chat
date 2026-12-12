@@ -61,8 +61,7 @@ export default class Chat extends Resize() {
         // @ts-ignore
         this.getMainScrollElDetail().then(mainScrollElDetail => (self.mainScrollElement = mainScrollElDetail.el))
         // Attention: NO async here when appending to the dom!
-        const isValidTextObj = textObj => Number.isFinite(textObj.timestamp) && /^\{"epoch":\d+,"uuid":"[\da-f-]+"\}$/.test(textObj.uid)
-        textObjs.filter(isValidTextObj).sort((a, b) => a.timestamp - b.timestamp).forEach((textObj, i, textObjs) => {
+        textObjs.filter(Chat.isValidTextObj).sort((a, b) => a.timestamp - b.timestamp).forEach((textObj, i, textObjs) => {
           // @ts-ignore
           const timestamp = `${self.Environment?.timestampNamespace || 't_'}${textObj.timestamp}`
           wasLastMessage = textObjs.length === i + 1
@@ -130,7 +129,7 @@ export default class Chat extends Resize() {
       })
       // delete messages
       if (event.detail.deleted > 0) {
-        (await event.detail.getDeleted()).forEach(textObj => {
+        (await event.detail.getDeleted()).filter(Chat.isValidTextObj).forEach(textObj => {
           let message
           if ((message = this.ulGetMessageFunc(textObj))) {
             setTimeout(() => this.ulGetMessageFunc(textObj)?.remove(), 3000)
@@ -461,6 +460,10 @@ export default class Chat extends Resize() {
   ulGetScrollElFunc (timestamp, funcName = 'querySelector') {
     // @ts-ignore
     return () => this.ul[funcName](`[timestamp="${String(timestamp).includes(self.Environment?.timestampNamespace || 't_') ? '' : self.Environment?.timestampNamespace || 't_'}${timestamp}"]`)
+  }
+
+  static isValidTextObj (textObj) {
+    return Number.isFinite(textObj?.timestamp) && typeof textObj?.uid === 'string' && /^[\w{}":,-]+$/.test(textObj.uid)
   }
 
   ulGetMessageFunc (textObj) {
