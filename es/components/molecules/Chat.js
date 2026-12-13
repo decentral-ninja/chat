@@ -585,7 +585,7 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     })))
-    if (received.error &&  received.decryptionError) return
+    if (received.error && received.decryptionError) return
     // delete this answer key message
     this.dispatchEvent(new CustomEvent('chat-delete', {
       detail: {
