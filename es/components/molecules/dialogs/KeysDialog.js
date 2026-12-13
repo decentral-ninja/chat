@@ -170,7 +170,7 @@ export default class KeysDialog extends Dialog {
 
     this.keysEventListener = event => {
       if (event.detail.error) return
-      if (this.isDialogOpen()) this.renderData(event.detail.keyContainers || event.detail)
+      if (this.isDialogOpen()) this.renderData(event.detail.keyContainers)
     }
   }
 
