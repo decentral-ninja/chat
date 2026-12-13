@@ -144,6 +144,16 @@ export default class Chat extends Resize() {
               cancelable: true,
               composed: true
             }))
+            // remove our accept key request from whitelist
+            if (textObj.type === 'key-request' && textObj.key?.epoch) this.dispatchEvent(new CustomEvent('yjs-accept-key-from', {
+              detail: {
+                command: 'remove',
+                keyEpochs: [textObj.key.epoch]
+              },
+              bubbles: true,
+              cancelable: true,
+              composed: true
+            }))
           } else {
             console.warn('could not find corresponding node marked for deletion:', textObj)
           }
@@ -529,6 +539,16 @@ export default class Chat extends Resize() {
   }
 
   async digestKeyAnswer (textObj) {
+    // delete this answer key message
+    this.dispatchEvent(new CustomEvent('chat-delete', {
+      detail: {
+        ...textObj,
+        forceDelete: true
+      },
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    }))
     const user = (await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-user', {
       detail: {
         resolve,
@@ -576,6 +596,15 @@ export default class Chat extends Resize() {
       composed: true
     })))
     if (received.error) return
+    this.dispatchEvent(new CustomEvent('yjs-accept-key-from', {
+      detail: {
+        command: 'remove',
+        keyEpochs: [received.decrypted.key.epoch]
+      },
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    }))
     // delete unneeded request key messages
     const keyRequestTextObjs = await new Promise(resolve => this.dispatchEvent(new CustomEvent('chat-find', {
       detail: {
@@ -604,15 +633,6 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     })))
-    this.dispatchEvent(new CustomEvent('chat-delete', {
-      detail: {
-        ...textObj,
-        forceDelete: true
-      },
-      bubbles: true,
-      cancelable: true,
-      composed: true
-    }))
     // my publicKeyEpoch; because the key was shared with a derived key from my publicKeyEpoch and the sharers privateKey
     const receiverPublicKeyEpoch = textObj.sharedEncrypted?.key?.derived?.publicKeyEpoch
     // only delete the other answer messages sent to my publicKey

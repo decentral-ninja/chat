@@ -73,11 +73,13 @@ export default class KeyRequestMessage extends Shadow() {
       }))
     }
 
-    this.newKeyEventListener = async event => {
-      if (event.detail.error || !this.hasAttribute('unknown')) return
-      if (event.detail.decrypted.key.epoch !== this.textObj.key.epoch) return
-      this.html = ''
-      this.renderHTML()
+    this.keyUpdatedEventListener = async event => {
+      if (event.detail.error) return
+      const keyContainers = event.detail.deleted || []
+      if (event.detail.decrypted) keyContainers.push(event.detail.decrypted)
+      const keyContainer = keyContainers.find(keyContainer => keyContainer.key.epoch === this.textObj.key.epoch)
+      if (!keyContainer) return
+      this.update(event.detail.deleted?.length ? undefined : keyContainer)
     }
   }
 
@@ -85,12 +87,14 @@ export default class KeyRequestMessage extends Shadow() {
     if (this.shouldRenderCSS()) this.renderCSS()
     if (this.shouldRenderHTML()) this.renderHTML()
     this.addEventListener('click', this.clickEventListener, { once: true })
-    this.globalEventTarget.addEventListener('yjs-received-key', this.newKeyEventListener)
+    this.globalEventTarget.addEventListener('yjs-received-key', this.keyUpdatedEventListener)
+    this.globalEventTarget.addEventListener('yjs-key-deleted', this.keyUpdatedEventListener)
   }
 
   disconnectedCallback () {
     this.removeEventListener('click', this.clickEventListener)
-    this.globalEventTarget.removeEventListener('yjs-received-key', this.newKeyEventListener)
+    this.globalEventTarget.removeEventListener('yjs-received-key', this.keyUpdatedEventListener)
+    this.globalEventTarget.removeEventListener('yjs-key-deleted', this.keyUpdatedEventListener)
   }
 
   /**
@@ -188,42 +192,7 @@ export default class KeyRequestMessage extends Shadow() {
       this.renderHexColor()
     } else {
       this.html = /* html */'<section></section>'
-      new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
-        detail: {
-          resolve,
-          // @ts-ignore
-          epoch: this.textObj.key.epoch
-        },
-        bubbles: true,
-        cancelable: true,
-        composed: true
-      }))).then(keyContainer => {
-        if (keyContainer) {
-          this.removeAttribute('unknown')
-          this.keyContainer = keyContainer
-          this.section.innerHTML = /* html */`
-            <a href=#>
-              <p><span id=answer>Click here to send the requested</span><span id=answered>Answered with</span> key:</p>
-              <wct-icon-mdx id=icon title="Request key" icon-url="../../../../../../img/icons/key-square.svg" size="3em" hover-selector="a"></wct-icon-mdx>
-              <p>"${
-                // @ts-ignore
-                escapeHTML(keyContainer.public?.name || this.textObj.key.public?.name || this.textObj.public?.name)}"</p>
-            </a>
-          `
-        } else {
-          this.setAttribute('unknown', '')
-          this.section.innerHTML = /* html */`
-            <a href=#>
-              <p>Key:</p>
-              <wct-icon-mdx id=icon title="Request key" icon-url="../../../../../../img/icons/key-square.svg" size="3em" hover-selector="a"></wct-icon-mdx>
-              <p>"${
-                // @ts-ignore
-                escapeHTML(this.textObj.key.public?.name || this.textObj.public?.name)}" is unknown</p>
-            </a>
-          `
-        }
-        this.renderHexColor()
-      })
+      this.update()
     }
     return this.fetchModules([
       {
@@ -232,6 +201,44 @@ export default class KeyRequestMessage extends Shadow() {
         name: 'wct-icon-mdx'
       }
     ])
+  }
+
+  async update (keyContainer) {
+    if (!keyContainer) keyContainer = await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
+      detail: {
+        resolve,
+        // @ts-ignore
+        epoch: this.textObj.key.epoch
+      },
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    })))
+    if (keyContainer) {
+      this.removeAttribute('unknown')
+      this.keyContainer = keyContainer
+      this.section.innerHTML = /* html */`
+        <a href=#>
+          <p><span id=answer>Click here to send the requested</span><span id=answered>Answered with</span> key:</p>
+          <wct-icon-mdx id=icon title="Request key" icon-url="../../../../../../img/icons/key-square.svg" size="3em" hover-selector="a"></wct-icon-mdx>
+          <p>"${
+            // @ts-ignore
+            escapeHTML(keyContainer.public?.name || this.textObj.key.public?.name || this.textObj.public?.name)}"</p>
+        </a>
+      `
+    } else {
+      this.setAttribute('unknown', '')
+      this.section.innerHTML = /* html */`
+        <a href=#>
+          <p>Key:</p>
+          <wct-icon-mdx id=icon title="Request key" icon-url="../../../../../../img/icons/key-square.svg" size="3em" hover-selector="a"></wct-icon-mdx>
+          <p>"${
+            // @ts-ignore
+            escapeHTML(this.textObj.key.public?.name || this.textObj.public?.name)}" is unknown</p>
+        </a>
+      `
+    }
+    this.renderHexColor()
   }
 
   renderHexColor () {
