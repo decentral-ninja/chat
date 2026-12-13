@@ -438,6 +438,7 @@ export default class KeysDialog extends Dialog {
    * @returns {void}
    */
   static renderKeys (div, keyContainers, dialogWasClosed, hasChecked, defaultKeyEpoch) {
+    if (!keyContainers) return
     const tempDiv = document.createElement('div')
     // @ts-ignore
     tempDiv.innerHTML = keyContainers.error
