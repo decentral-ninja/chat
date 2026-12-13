@@ -47,7 +47,7 @@ export default class KeyRequestButton extends Shadow() {
       if (this.encrypted?.key?.epoch) this.dispatchEvent(new CustomEvent('yjs-accept-key-from', {
         detail: {
           command: 'set',
-          keyEpochs: [this.encrypted.key.epoch]
+          keyEpochs: [[this.encrypted.key.epoch, JSON.stringify(this.encrypted)]]
         },
         bubbles: true,
         cancelable: true,

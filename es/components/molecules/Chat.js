@@ -145,10 +145,10 @@ export default class Chat extends Resize() {
               composed: true
             }))
             // remove our accept key request from whitelist
-            if (textObj.type === 'key-request' && textObj.key?.epoch) this.dispatchEvent(new CustomEvent('yjs-accept-key-from', {
+            if (textObj.type === 'key-request' && textObj.isSelf && textObj.key?.epoch) this.dispatchEvent(new CustomEvent('yjs-accept-key-from', {
               detail: {
                 command: 'remove',
-                keyEpochs: [textObj.key.epoch]
+                keyEpochs: [[textObj.key.epoch]]
               },
               bubbles: true,
               cancelable: true,
@@ -539,16 +539,6 @@ export default class Chat extends Resize() {
   }
 
   async digestKeyAnswer (textObj) {
-    // delete this answer key message
-    this.dispatchEvent(new CustomEvent('chat-delete', {
-      detail: {
-        ...textObj,
-        forceDelete: true
-      },
-      bubbles: true,
-      cancelable: true,
-      composed: true
-    }))
     const user = (await new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-user', {
       detail: {
         resolve,
@@ -595,11 +585,21 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     })))
-    if (received.error) return
+    if (received.error &&  received.decryptionError) return
+    // delete this answer key message
+    this.dispatchEvent(new CustomEvent('chat-delete', {
+      detail: {
+        ...textObj,
+        forceDelete: true
+      },
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    }))
     this.dispatchEvent(new CustomEvent('yjs-accept-key-from', {
       detail: {
         command: 'remove',
-        keyEpochs: [received.decrypted.key.epoch]
+        keyEpochs: [[received.decrypted.key.epoch]]
       },
       bubbles: true,
       cancelable: true,
