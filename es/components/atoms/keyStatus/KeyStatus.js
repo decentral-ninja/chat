@@ -8,10 +8,10 @@ import { escapeHTML } from '../../../../../event-driven-web-components-prototype
 
 /**
 * @export
-* @class KeyName
+* @class KeyStatus
 * @type {CustomElementConstructor}
 */
-export default class KeyName extends Shadow() {
+export default class KeyStatus extends Shadow() {
   constructor (options = {}, ...args) {
     super({ importMetaUrl: import.meta.url, tabindex: 'no-tabindex', ...options }, ...args)
 

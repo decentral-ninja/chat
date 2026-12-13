@@ -82,15 +82,17 @@ export default class KeysDialog extends Dialog {
 
     this.clickAddKeyElEventListener = event => {
       this.addKeyEl.setAttribute('updating', '')
-      this.dispatchEvent(new CustomEvent('yjs-set-new-key', {
+      new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-set-new-key', {
         detail: {
           setActiveRoomDefaultKey: !this.keyEls.some(keyEl => keyEl.hasAttribute('checked') || keyEl.classList.contains('is-default')),
-          acceptAnyKey: true
+          acceptAnyKey: true,
+          dispatch: true,
+          resolve
         },
         bubbles: true,
         cancelable: true,
         composed: true
-      })).then(() => {
+      }))).then(() => {
         this.addKeyEl.removeAttribute('updating')
       })
     }
