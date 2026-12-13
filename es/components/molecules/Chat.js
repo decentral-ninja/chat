@@ -596,6 +596,7 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     }))
+    if (received.error) return
     this.dispatchEvent(new CustomEvent('yjs-accept-key-from', {
       detail: {
         command: 'remove',
