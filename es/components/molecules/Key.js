@@ -26,14 +26,19 @@ export default class Key extends Intersection() {
     this.setAttribute('epoch', this.epoch)
 
     this.downloadIconClickEventListener = event => {
-      const blob = new Blob([JSON.stringify(this.keyContainer)], { type: 'text/plain' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.target = '_blank'
-      a.download = 'decentral-ninja_' + (this.privateNameEl.getAttribute('name') || this.keyContainer.private.name)
-      a.click()
-      URL.revokeObjectURL(url)
+      const downloadFunction = (suffix = '', keyContainer) => {
+        const blob = new Blob([JSON.stringify(keyContainer)], { type: 'text/plain' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.target = '_blank'
+        a.download = `decentral-ninja-key_${this.privateNameEl.getAttribute('name') || this.keyContainer.private.name}${suffix ? `_${suffix}` : ''}`
+        a.click()
+        URL.revokeObjectURL(url)
+      }
+      downloadFunction('incl-private-data', this.keyContainer)
+      const keyContainerPublic = {...this.keyContainer, private: null}
+      downloadFunction('', keyContainerPublic)
     }
 
     this.trashIconClickEventListener = event => {
@@ -484,7 +489,7 @@ export default class Key extends Intersection() {
           <chat-a-room-name>
             <template>${escapeHTML(JSON.stringify({ roomName: curr.room }))}</template>
           </chat-a-room-name> - 
-          ${useNickName ? /* html */`<chat-a-nick-name ${curr.uid ? `uid='${curr.uid}'` : ''}${curr.nickname ? ` nickname='${escapeHTML(curr.nickname)}'` : ''}${curr.self ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name> - ` : ''}
+          ${useNickName ? /* html */`<chat-a-nick-name ${curr.uid ? `uid='${escapeHTML(curr.uid)}'` : ''}${curr.nickname ? ` nickname='${escapeHTML(curr.nickname)}'` : ''}${curr.self ? ' self user-dialog-show-event-only-on-avatar' : ' user-dialog-show-event'}></chat-a-nick-name> - ` : ''}
           <span>${label}:<br><time class="timestamp">${(new Date(curr.timestamp)).toLocaleString(navigator.language)}</time></span>
         </div>
       `, '')}</div>`
