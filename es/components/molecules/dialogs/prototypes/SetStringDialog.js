@@ -53,6 +53,8 @@ export default class SetStringDialog extends Dialog {
   /**
    * Render HTML
    * this function must be called in sync
+   * placeholder and value get escapeHTML
+   * does not use escapeHTML on prependDialog, appendDialog, prependGridSection and appendGridSection
    *
    * @returns Promise<void>
    */
@@ -94,7 +96,7 @@ export default class SetStringDialog extends Dialog {
         <wct-grid auto-fill="20%">
           <section>
             ${prependGridSection}
-            <wct-input id="input" maxlength="500" inputId="input" placeholder="${escapeHTML(placeholder, true)}" namespace="wct-input-" namespace-fallback grid-column="1/5" value="${escapeHTML(value, true)}" submit-search autofocus force></wct-input>
+            <wct-input id="input" maxlength="500" inputId="input" placeholder="${escapeHTML(placeholder)}" namespace="wct-input-" namespace-fallback grid-column="1/5" value="${escapeHTML(value)}" submit-search autofocus force></wct-input>
             <wct-button namespace="button-primary-" request-event-name="submit-input">set</wct-button>
             ${appendGridSection}
           </section>

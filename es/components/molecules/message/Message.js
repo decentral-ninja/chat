@@ -641,7 +641,7 @@ export default class Message extends WebWorker(Intersection()) {
   // make aTags with href when first link is detected https://stackoverflow.com/questions/1500260/detect-urls-in-text-with-javascript
   // location.host is not available within web workers
   static processText (textObj, roomName, location, isInsideDialog = false) {
-    ;['src', 'id', 'keyName'].forEach(prop => {
+    ;['src', 'id', 'keyName', 'keyEpoch'].forEach(prop => {
       if (typeof textObj[prop] === 'string') textObj[prop] = escapeHTML(textObj[prop])
     })
     if (textObj.encrypted && !textObj.decrypted) {

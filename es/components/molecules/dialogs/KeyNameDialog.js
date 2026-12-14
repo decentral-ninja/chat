@@ -18,7 +18,7 @@ export default class KeyNameDialog extends SetStringDialog {
 
     this.setInputEventListener = event => {
       event.stopPropagation()
-      this.dialog.close()
+      this.close()
       const inputField = event.composedPath()[0].inputField || event.composedPath()[0].previousElementSibling?.inputField
       if (inputField?.value) {
         this.dispatchEvent(new CustomEvent(`yjs-set-key-${this.hasAttribute('private') ? 'private' : 'public'}-name`, {
@@ -62,7 +62,8 @@ export default class KeyNameDialog extends SetStringDialog {
    * @returns Promise<void>
    */
   renderCustomHTML () {
-    const name = escapeHTML(this.getAttribute('name'))
+    // placeholder and value gets escapeHTML at super.renderCustomHTML
+    const name = this.getAttribute('name')
     return super.renderCustomHTML(name, name, '', /* html */`
         <h4>Set the ${this.hasAttribute('private') ? 'private' : 'public'} key name:</h4>
         ${this.hasAttribute('private')

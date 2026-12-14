@@ -14,7 +14,7 @@ export default class RoomNameAkaDialog extends SetStringDialog {
 
     this.setInputEventListener = event => {
       event.stopPropagation()
-      this.dialog.close()
+      this.close()
       const inputField = event.composedPath()[0].inputField || event.composedPath()[0].previousElementSibling?.inputField
       this.dispatchEvent(new CustomEvent('yjs-merge-room', {
         detail: {
@@ -59,9 +59,11 @@ export default class RoomNameAkaDialog extends SetStringDialog {
   renderCustomHTML () {
     const templateTextContent = this.template.content.textContent
     this.template.remove()
-    const roomName = escapeHTML(this.getAttribute('room-name') || '')
-    return super.renderCustomHTML(`${roomName} aka. ???`, escapeHTML(JSON.parse(templateTextContent)?.[this.getAttribute('room-name')]?.aka || ''), '', /* html */`
-        <h4>Set an aka. (also known as) room name for ${roomName}:</h4>
+    // placeholder and value gets escapeHTML at super.renderCustomHTML
+    const roomName = this.getAttribute('room-name') || ''
+    // super.renderCustomHTML does not use escapeHTML on prepend and append
+    return super.renderCustomHTML(`${roomName} aka. ???`, JSON.parse(templateTextContent)?.[this.getAttribute('room-name')]?.aka || '', '', /* html */`
+        <h4>Set an aka. (also known as) room name for ${escapeHTML(roomName)}:</h4>
         <p>The given name is saved locally and not shared with anyone but helps you as a mental note.</p>
       `, '', '')
   }

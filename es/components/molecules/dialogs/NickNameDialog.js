@@ -24,7 +24,7 @@ export default class NickNameDialog extends SetStringDialog {
 
     this.setInputEventListener = event => {
       event.stopPropagation()
-      this.dialog.close()
+      this.close()
       const inputField = event.composedPath()[0].inputField || event.composedPath()[0].previousElementSibling?.inputField
       this.dispatchEvent(new CustomEvent('yjs-set-nickname', {
         /** @type {import("../../../../../event-driven-web-components-yjs/src/es/controllers/Users.js").SetNicknameDetail} */
@@ -82,6 +82,7 @@ export default class NickNameDialog extends SetStringDialog {
    * @returns Promise<void>
    */
   renderCustomHTML () {
+    // placeholder and value gets escapeHTML at super.renderCustomHTML
     const nickname = this.hasAttribute('nickname-is-random') ? localStorage.getItem(`${this.roomNamePrefix}default-nickname`) || this.getAttribute('nickname') || '' : this.getAttribute('nickname') || localStorage.getItem(`${this.roomNamePrefix}default-nickname`) || ''
     return super.renderCustomHTML(nickname, nickname, '', /* html */`
         <h4>Change your nickname:</h4>
