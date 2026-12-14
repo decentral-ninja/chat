@@ -13,7 +13,7 @@ import { escapeHTML } from '../../../../../event-driven-web-components-prototype
 */
 export default class KeyStatus extends Shadow() {
   constructor (options = {}, ...args) {
-    super({ importMetaUrl: import.meta.url, tabindex: 'no-tabindex', ...options }, ...args)
+    super({ importMetaUrl: import.meta.url, ...options }, ...args)
 
     /** @type {import("../../../../../event-driven-web-components-yjs/src/es/controllers/Keys.js").KEY_CONTAINER | undefined} */
     let keyContainer
