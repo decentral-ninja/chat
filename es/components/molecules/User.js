@@ -366,6 +366,11 @@ export default class User extends Intersection() {
       },
       {
         // @ts-ignore
+        path: `${this.importMetaUrl}../../../../web-components-toolbox/src/es/components/molecules/dialogClipboard/DialogClipboard.js?${Environment?.version || ''}`,
+        name: 'wct-dialog-clipboard'
+      },
+      {
+        // @ts-ignore
         path: `${this.importMetaUrl}../atoms/nickName/NickName.js?${Environment?.version || ''}`,
         name: 'chat-a-nick-name'
       },
@@ -481,6 +486,10 @@ export default class User extends Intersection() {
               </style>
               <template>${escapeHTML(JSON.stringify(key === 'publicKey' ? user.publicKey : user.publicKey384))}</template>
             </chat-a-glide-to-reveal>
+            <wct-dialog-clipboard id=clipboard namespace="dialog-clipboard-default-">
+              <wct-icon-mdx id="show-modal" title="copy" icon-url="../../../../../../img/icons/copy.svg" size="2em"></wct-icon-mdx>
+              <template>${escapeHTML(JSON.stringify(key === 'publicKey' ? user.publicKey : user.publicKey384))}</template>
+            </wct-dialog-clipboard>
           `
           : key === 'nickname'
             ? /* html */`<chat-a-nick-name uid='${user.uid}' nickname="${escapeHTML(user.nickname)}"${user.isSelf ? ' self' : ''}></chat-a-nick-name>`
