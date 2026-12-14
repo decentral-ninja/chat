@@ -159,7 +159,7 @@ export default class KeyRequestButton extends Shadow() {
           </a-icon-combinations>
           <p>"${
             // @ts-ignore
-            escapeHTML(this.encrypted?.key.public?.name || this.encrypted?.public?.name || 'No name')}"</p>
+            escapeHTML(this.encrypted?.key?.public?.name || this.encrypted?.public?.name || 'No name')}"</p>
         </a>
         <p>to decrypt this ${this.getAttribute('type') || 'message'}: "${escapeHTML(this.encrypted?.text?.substring(0, 10))}..."</p>
       </section>
