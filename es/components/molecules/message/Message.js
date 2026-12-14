@@ -553,6 +553,11 @@ export default class Message extends WebWorker(Intersection()) {
           name: 'chat-a-key-request-message'
         },
         {
+          // @ts-ignore
+          path: `${this.importMetaUrl}../../atoms/keyName/KeyName.js?${Environment?.version || ''}`,
+          name: 'chat-a-key-name'
+        },
+        {
         // @ts-ignore
           path: `${this.importMetaUrl}../../../../../web-components-toolbox/src/es/components/atoms/iconMdx/IconMdx.js?${Environment?.version || ''}`,
           name: 'wct-icon-mdx'
