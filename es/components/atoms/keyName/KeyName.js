@@ -186,14 +186,14 @@ export default class KeyName extends Shadow() {
   renderHTML (keyName = this.getAttribute('name')) {
     if (this.lastKeyName === keyName) return Promise.resolve()
     this.lastKeyName = keyName
-    keyName = escapeHTML(keyName) || 'None'
+    if (!keyName) keyName = 'None'
     this.setAttribute('name', keyName)
     this.setAttribute('title', keyName)
     this.html = ''
     this.html = /* html */`
       <${this.linkTagName} href="#">
         <span class=avatar></span>
-        <${this.hTagName}>${keyName}</${this.hTagName}>
+        <${this.hTagName}>${escapeHTML(keyName)}</${this.hTagName}>
         ${this.hasAttribute('is-editable')
           ? /* html */'<wct-icon-mdx hover-on-parent-element id="show-modal" title="edit key name" icon-url="../../../../../../img/icons/pencil.svg" size="1em"></wct-icon-mdx>'
           : ''
