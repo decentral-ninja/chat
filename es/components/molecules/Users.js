@@ -427,7 +427,7 @@ export default class Users extends Shadow() {
     let node
     if (active) {
       // @ts-ignore
-      if (parentNodes.some(parentNode => (node = parentNode.querySelector(`[${attributeName}='${attributeValue}']`)))) node.classList.add('active')
+      if (parentNodes.some(parentNode => (node = parentNode.querySelector(`[${attributeName}='${CSS.escape(attributeValue)}']`)))) node.classList.add('active')
       if (scroll) {
         scrollElIntoView(() => {
           let node
@@ -467,7 +467,7 @@ export default class Users extends Shadow() {
       graph.innerHTML = /* html */`
         <wct-load-template-tag>
           <template>
-            <chat-a-p2p-graph separator="${separator || ''}"${activeUid ? ` active='${activeUid}'` : ''}${showAllConnectedUsers ? ' connected-users' : ''}>
+            <chat-a-p2p-graph separator="${separator || ''}"${activeUid ? ` active='${escapeHTML(activeUid)}'` : ''}${showAllConnectedUsers ? ' connected-users' : ''}>
               <template>${escapeHTML(stringifiedData, true)}</template>
             </chat-a-p2p-graph>
           </template>
@@ -484,9 +484,9 @@ export default class Users extends Shadow() {
       const isUpToDate = areConnectedUsers || user.uid === newestMessage?.uid || parseEpoch(user.awarenessEpoch || user.epoch) >= newestMessage?.timestamp
       // render or update
       const renderUser = async () => /* html */`
-        <wct-load-template-tag uid='${user.uid}'${activeUid === user.uid ? ' class=active' : ''} no-css style="order: ${i};" copy-class-list>
+        <wct-load-template-tag uid='${escapeHTML(user.uid)}'${activeUid === user.uid ? ' class=active' : ''} no-css style="order: ${i};" copy-class-list>
           <template>
-            <chat-m-user uid='${user.uid}'${user.isSelf ? ' self' : ''}${activeUid === user.uid ? ' class=active' : ''}${isUpToDate ? ' is-up-to-date' : ''} hex-color="${(await getHexColor(user.uid))}">
+            <chat-m-user uid='${escapeHTML(user.uid)}'${user.isSelf ? ' self' : ''}${activeUid === user.uid ? ' class=active' : ''}${isUpToDate ? ' is-up-to-date' : ''} hex-color="${(await getHexColor(user.uid))}">
               <template user>${escapeHTML(JSON.stringify({ user, order: i }, jsonStringifyMapUrlReplacer))}</template>
               ${allUsersTemplate}
             </chat-m-user>
@@ -494,9 +494,9 @@ export default class Users extends Shadow() {
         </wct-load-template-tag>
       `
       let userNode
-      if ((userNode = targetList.querySelector(`[uid='${user.uid}']`) || otherList.querySelector(`[uid='${user.uid}']`))) {
+      if ((userNode = targetList.querySelector(`[uid='${CSS.escape(user.uid)}']`) || otherList.querySelector(`[uid='${user.uid}']`))) {
         if (!targetList.contains(userNode)) {
-          const intersectingEl = otherList.querySelector(`[intersecting]:not([uid='${user.uid}'])`) || targetList.querySelector(`[intersecting]:not([uid='${user.uid}'])`)
+          const intersectingEl = otherList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`) || targetList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`)
           targetList.appendChild(userNode)
           if (!anyUsersGraphIsIntersecting) scrollElIntoView(() => intersectingEl, null, this.dialogEl, { behavior: 'instant', block: 'nearest' }, 0, undefined, 1)
         }
