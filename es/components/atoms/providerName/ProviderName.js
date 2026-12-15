@@ -2,6 +2,7 @@
 import { Shadow } from '../../../../../event-driven-web-components-prototypes/src/Shadow.js'
 import { getHexColor } from '../../../../../Helpers.js'
 import { separator } from '../../../../../event-driven-web-components-yjs/src/es/controllers/Users.js'
+import { escapeHTML } from '../../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 
 /* global self */
 /* global Environment */
@@ -205,7 +206,7 @@ export default class ProviderName extends Shadow() {
         <span class=avatar>
           <wct-icon-mdx hover-on-parent-shadow-root-host id=connected title=connected icon-url="../../../../../../img/icons/mobiledata.svg" size="0.75em"></wct-icon-mdx>
         </span>
-        <${this.hTagName}>${providerName}</${this.hTagName}>
+        <${this.hTagName}>${escapeHTML(providerName)}</${this.hTagName}>
       </a>
     `
     try {
