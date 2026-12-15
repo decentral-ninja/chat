@@ -161,7 +161,7 @@ export default class P2pGraph extends Intersection() {
           const separator = this.getAttribute('separator') || '<>'
           for (const providerName in user[this.hasAttribute('connected-users') ? 'connectedUsers' : 'mutuallyConnectedUsers']) {
             // match without wss:// or ws:// to cover edge case
-            const id = (providerName.split(separator)[1] || providerName).split(/[:/]/)[0]
+            const id = (providerName.split(separator)[1] || providerName).replace(/^[a-zA-Z0-9+.-]*:\/\//, '')
             const graphProviderObj = nodes.includes(id)
               ? null
               : this.add(graph, this.svg, {
