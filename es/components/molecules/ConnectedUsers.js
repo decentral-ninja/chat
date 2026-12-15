@@ -135,7 +135,7 @@ export default class ConnectedUsers extends Shadow() {
     if (!this.loneProviders) {
       this.html = /* html */`
       <div id=lone-providers>
-        <wct-details open-event-name='connected-users-details-open-${this.getAttribute('uid')}' animationend-event-name=wct-details-animationend empty-hide>
+        <wct-details open-event-name='connected-users-details-open-${escapeHTML(this.getAttribute('uid'))}' animationend-event-name=wct-details-animationend empty-hide>
           ${style}
           <details>
             <summary>
@@ -160,9 +160,9 @@ export default class ConnectedUsers extends Shadow() {
           providerId = `${self.Environment?.providerNamespace || 'p_'}${new URL(providerName.split(separator)[1]).hostname.replaceAll('.', '-')}` // string <ident> without dots https://developer.mozilla.org/en-US/docs/Web/CSS/ident
         } catch (error) {
           // @ts-ignore
-          providerId = `${self.Environment?.providerNamespace || 'p_'}${providerName.split(separator)[1].replaceAll('.', '-')}`
+          providerId = `${self.Environment?.providerNamespace || 'p_'}${providerName.split(separator)[1]?.replaceAll('.', '-') || ''}`
         }
-        const providerNameString = /* html */`<chat-a-provider-name id="${providerId}" provider-dialog-show-event><span name>${providerName}</span></chat-a-provider-name>`
+        const providerNameString = /* html */`<chat-a-provider-name id="${escapeHTML(providerId)}" provider-dialog-show-event><span name>${escapeHTML(providerName)}</span></chat-a-provider-name>`
         if (this.connectedUsers[providerName].length) {
           // get all connected users
           this.connectedUsers[providerName].forEach(connectedUser => {
@@ -181,12 +181,12 @@ export default class ConnectedUsers extends Shadow() {
               }
             } else {
               this.html = /* html */`
-                <wct-details uid='${connectedUser.uid}' open-event-name='connected-users-details-open-${this.getAttribute('uid')}' animationend-event-name=wct-details-animationend>
+                <wct-details uid='${escapeHTML(connectedUser.uid)}' open-event-name='connected-users-details-open-${escapeHTML(this.getAttribute('uid'))}' animationend-event-name=wct-details-animationend>
                   ${style}
                   <details>
                     <summary>
                       <div class=title>
-                        <chat-a-nick-name uid='${connectedUser.uid}' nickname="${escapeHTML(connectedUser.nickname)}"${connectedUser.isSelf ? ' self' : ''}></chat-a-nick-name>
+                        <chat-a-nick-name uid='${escapeHTML(connectedUser.uid)}' nickname="${escapeHTML(connectedUser.nickname)}"${connectedUser.isSelf ? ' self' : ''}></chat-a-nick-name>
                       </div>
                     </summary>
                     ${providerNameString}
@@ -215,10 +215,10 @@ export default class ConnectedUsers extends Shadow() {
     })
     // remove any details which are not in the connected
     this.details.forEach(detail => {
-      if (Object.keys(this.connectedUsers).some(providerName => this.connectedUsers[providerName].find(connectedUser => detail.getAttribute('uid') === connectedUser?.uid))) {
+      if (Object.keys(this.connectedUsers).some(providerName => Array.isArray(this.connectedUsers[providerName]) && this.connectedUsers[providerName].find(connectedUser => detail.getAttribute('uid') === connectedUser?.uid))) {
         const getProviderNames = () => Array.from(detail.root.querySelectorAll('chat-a-provider-name'))
         getProviderNames().forEach(providerName => {
-          if (!this.connectedUsers[providerName.dataName || providerName.textContent]?.some(connectedUser => detail.getAttribute('uid') === connectedUser?.uid)) providerName.remove()
+          if (!Array.isArray(this.connectedUsers[providerName.dataName || providerName.textContent]) || !this.connectedUsers[providerName.dataName || providerName.textContent]?.some(connectedUser => detail.getAttribute('uid') === connectedUser?.uid)) providerName.remove()
         })
         let counter = detail.summary.querySelector('.counter')
         if (!counter) {
