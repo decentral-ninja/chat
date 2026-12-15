@@ -1,5 +1,6 @@
 // @ts-check
 import Dialog from '../../../../../web-components-toolbox/src/es/components/molecules/dialog/Dialog.js'
+import { escapeHTML } from '../../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 
 /* global self */
 /* global Environment */
@@ -133,9 +134,9 @@ export default class JitsiDialog extends Dialog {
             {
               "width": "${self.innerWidth}",
               "height": "${self.innerHeight}",
-              "src": "${this.iframeSrc || (this.iframeSrc = `${
+              "src": ${escapeHTML(JSON.stringify(this.iframeSrc || (this.iframeSrc = `${
                 // @ts-ignore
-                Environment?.jitsis?.[0] || 'https://meet.mgrs.dev'}/${await room}`)}",
+                Environment?.jitsis?.[0] || 'https://meet.mgrs.dev'}/${await room}`)))},
               "frameborder": "0",
               "allow": "autoplay; display-capture; encrypted-media; picture-in-picture; web-share; clipboard-write; fullscreen; screen-wake-lock; microphone; camera; window-management;",
               "allowfullscreen": "",
