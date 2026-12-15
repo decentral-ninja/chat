@@ -243,7 +243,7 @@ export default class Providers extends WebWorker(Shadow()) {
           try {
             // the graphProviderObj.id is supplied in form of expl.: websocket<>ws://localhost:1234
             // @ts-ignore
-            this.setActive('id', `${self.Environment?.providerNamespace || 'p_'}${new URL(event.detail.graphProviderObj.id.split(this.lastSeparator)[1]).hostname.replaceAll('.', '-')}`, [this.providersDiv], event.detail.isActive)
+            this.setActive('id', `${self.Environment?.providerNamespace || 'p_'}${event.detail.graphProviderObj.id.split(/[:/]/)[0].hostname.replaceAll('.', '-')}`, [this.providersDiv], event.detail.isActive)
           } catch (error) {
             console.warn('p2pGraphClickEventListener received a invalid event.detail.graphProviderObj.id', event.detail, error)
           }

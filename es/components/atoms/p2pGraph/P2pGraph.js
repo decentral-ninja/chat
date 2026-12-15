@@ -161,7 +161,7 @@ export default class P2pGraph extends Intersection() {
           const separator = this.getAttribute('separator') || '<>'
           for (const providerName in user[this.hasAttribute('connected-users') ? 'connectedUsers' : 'mutuallyConnectedUsers']) {
             // match without wss:// or ws:// to cover edge case
-            const id = (providerName.split(separator)[1] || providerName).replace(/^[a-zA-Z0-9+.-]*:\/\//, '')
+            const id = (providerName.split(separator)[1] || providerName).split(/[:/]/)[0]
             const graphProviderObj = nodes.includes(id)
               ? null
               : this.add(graph, this.svg, {
@@ -172,7 +172,8 @@ export default class P2pGraph extends Intersection() {
             if (graphProviderObj) {
               nodes.push(id)
               graphProviderObj.svgNode.classList.add('provider')
-              graphProviderObj.svgNode.classList.add(id)
+              // avoid bug with invalid class name
+              if (/^\S+$/.test(id)) graphProviderObj.svgNode.classList.add(id)
               graphProviderObj.svgNode.addEventListener('click', event => this.dispatchEvent(new CustomEvent('p2p-graph-click', {
                 detail: { graphProviderObj, isActive: !!this.svg.querySelector('[style="opacity: 0.2;"]') },
                 bubbles: true,
