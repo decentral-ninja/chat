@@ -59,7 +59,7 @@ export default class KeyRequestButton extends Shadow() {
   connectedCallback () {
     if (this.shouldRenderCSS()) this.renderCSS()
     if (this.shouldRenderHTML()) this.renderHTML()
-    this.addEventListener('click', this.clickEventListener)
+    this.addEventListener('click', this.clickEventListener, {once: true})
   }
 
   disconnectedCallback () {
