@@ -416,9 +416,9 @@ export default class Users extends Shadow() {
       cancelable: true,
       composed: true
     }))).then(chatEventDetail => chatEventDetail.getAll()).then(textObjs => textObjs.sort((a, b) => a.timestamp - b.timestamp).slice(-1)[0]))
-    await Users.renderUserTableList(this.usersOl, this.allUsersOl, data.usersConnectedWithSelf, data.allUsers, newestMessage, true, this.getAttribute('active'), anyUsersGraphIsIntersecting)
+    await Users.renderUserTableList(this.usersOl, this.allUsersOl, this.dialogEl, data.usersConnectedWithSelf, data.allUsers, newestMessage, true, this.getAttribute('active'), anyUsersGraphIsIntersecting)
     self.requestAnimationFrame(timeStamp => (this.usersTitleCounter.textContent = this.usersOl.children.length))
-    await Users.renderUserTableList(this.allUsersOl, this.usersOl, new Map(Array.from(data.allUsers).filter(([key, user]) => !data.usersConnectedWithSelf.get(key)).sort((a, b) => parseEpoch(b[1].awarenessEpoch || b[1].epoch) - parseEpoch(a[1].awarenessEpoch || a[1].epoch))), data.allUsers, newestMessage, false, this.getAttribute('active'), anyUsersGraphIsIntersecting)
+    await Users.renderUserTableList(this.allUsersOl, this.usersOl, this.dialogEl, new Map(Array.from(data.allUsers).filter(([key, user]) => !data.usersConnectedWithSelf.get(key)).sort((a, b) => parseEpoch(b[1].awarenessEpoch || b[1].epoch) - parseEpoch(a[1].awarenessEpoch || a[1].epoch))), data.allUsers, newestMessage, false, this.getAttribute('active'), anyUsersGraphIsIntersecting)
     self.requestAnimationFrame(timeStamp => (this.allUsersTitleCounter.textContent = this.allUsersOl.children.length))
   }
 
@@ -477,7 +477,7 @@ export default class Users extends Shadow() {
     }
   }
 
-  static async renderUserTableList (targetList, otherList, users, allUsers, newestMessage, areConnectedUsers, activeUid, anyUsersGraphIsIntersecting) {
+  static async renderUserTableList (targetList, otherList, dialogEl, users, allUsers, newestMessage, areConnectedUsers, activeUid, anyUsersGraphIsIntersecting) {
     const allUsersTemplate = /* html */`<template all-users>${escapeHTML(JSON.stringify({ allUsers }, jsonStringifyMapUrlReplacer))}</template>`
     const tempDiv = document.createElement('div')
     tempDiv.innerHTML = await Array.from(users).reduce(async (acc, [key, user], i) => {
@@ -498,7 +498,7 @@ export default class Users extends Shadow() {
         if (!targetList.contains(userNode)) {
           const intersectingEl = otherList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`) || targetList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`)
           targetList.appendChild(userNode)
-          if (!anyUsersGraphIsIntersecting) scrollElIntoView(() => intersectingEl, null, this.dialogEl, { behavior: 'instant', block: 'nearest' }, 0, undefined, 1)
+          if (!anyUsersGraphIsIntersecting) scrollElIntoView(() => intersectingEl, null, dialogEl, { behavior: 'instant', block: 'nearest' }, 0, undefined, 1)
         }
         if (typeof userNode.update === 'function') {
           userNode.update(user, allUsers, isUpToDate, i)
