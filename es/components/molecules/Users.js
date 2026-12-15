@@ -1,7 +1,7 @@
 // @ts-check
 import { Shadow } from '../../../../event-driven-web-components-prototypes/src/Shadow.js'
 import { escapeHTML, scrollElIntoView } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
-import { getHexColor, jsonStringifyMapUrlReplacer } from '../../../../Helpers.js'
+import { getHexColor, jsonStringifyMapUrlReplacer, parseEpoch } from '../../../../Helpers.js'
 
 /* global self */
 /* global Environment */
@@ -418,7 +418,7 @@ export default class Users extends Shadow() {
     }))).then(chatEventDetail => chatEventDetail.getAll()).then(textObjs => textObjs.sort((a, b) => a.timestamp - b.timestamp).slice(-1)[0]))
     await Users.renderUserTableList(this.usersOl, this.allUsersOl, data.usersConnectedWithSelf, data.allUsers, newestMessage, true, this.getAttribute('active'), anyUsersGraphIsIntersecting)
     self.requestAnimationFrame(timeStamp => (this.usersTitleCounter.textContent = this.usersOl.children.length))
-    await Users.renderUserTableList(this.allUsersOl, this.usersOl, new Map(Array.from(data.allUsers).filter(([key, user]) => !data.usersConnectedWithSelf.get(key)).sort((a, b) => JSON.parse(b[1].awarenessEpoch || b[1].epoch).epoch - JSON.parse(a[1].awarenessEpoch || a[1].epoch).epoch)), data.allUsers, newestMessage, false, this.getAttribute('active'), anyUsersGraphIsIntersecting)
+    await Users.renderUserTableList(this.allUsersOl, this.usersOl, new Map(Array.from(data.allUsers).filter(([key, user]) => !data.usersConnectedWithSelf.get(key)).sort((a, b) => parseEpoch(b[1].awarenessEpoch || b[1].epoch) - parseEpoch(a[1].awarenessEpoch || a[1].epoch))), data.allUsers, newestMessage, false, this.getAttribute('active'), anyUsersGraphIsIntersecting)
     self.requestAnimationFrame(timeStamp => (this.allUsersTitleCounter.textContent = this.allUsersOl.children.length))
   }
 
@@ -481,7 +481,7 @@ export default class Users extends Shadow() {
     const allUsersTemplate = /* html */`<template all-users>${escapeHTML(JSON.stringify({ allUsers }, jsonStringifyMapUrlReplacer))}</template>`
     const tempDiv = document.createElement('div')
     tempDiv.innerHTML = await Array.from(users).reduce(async (acc, [key, user], i) => {
-      const isUpToDate = areConnectedUsers || user.uid === newestMessage?.uid || JSON.parse(user.awarenessEpoch || user.epoch).epoch >= newestMessage?.timestamp
+      const isUpToDate = areConnectedUsers || user.uid === newestMessage?.uid || parseEpoch(user.awarenessEpoch || user.epoch) >= newestMessage?.timestamp
       // render or update
       const renderUser = async () => /* html */`
         <wct-load-template-tag uid='${user.uid}'${activeUid === user.uid ? ' class=active' : ''} no-css style="order: ${i};" copy-class-list>

@@ -1,7 +1,7 @@
 // @ts-check
 import { Intersection } from '../../../../event-driven-web-components-prototypes/src/Intersection.js'
 import { escapeHTML } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
-import { jsonParseMapUrlReviver } from '../../../../Helpers.js'
+import { jsonParseMapUrlReviver, parseEpoch } from '../../../../Helpers.js'
 
 /* global Environment */
 /* global self */
@@ -343,7 +343,7 @@ export default class User extends Intersection() {
                               ? 'last connected users / providers:'
                               : key === 'uid'
                                 ? 'unique id:'
-                                : `${key}:`
+                                : `${escapeHTML(key)}:`
                     }</td>
                     ${User.renderTableValue(key, this.user, this.allUsers, this.getAttribute('uid'))}
                   </tr>
@@ -460,7 +460,7 @@ export default class User extends Intersection() {
   }
 
   static renderNickname (nickname, fallbackName = 'none', onlyInnerHTML = false) {
-    return /* html */`${onlyInnerHTML ? '' : '<span id=nickname>'}${(escapeHTML(nickname) || fallbackName).replace(/\s\[.*\]/g, '')}${onlyInnerHTML ? '' : '</span>'}`
+    return /* html */`${onlyInnerHTML ? '' : '<span id=nickname>'}${escapeHTML(nickname || fallbackName).replace(/\s\[.*\]/g, '')}${onlyInnerHTML ? '' : '</span>'}`
   }
 
   static renderTableValue (key, user, allUsers, selfUid, onlyInnerHTML = false) {
@@ -468,10 +468,10 @@ export default class User extends Intersection() {
     return /* html */`
       ${onlyInnerHTML
         ? ''
-        : /* html */`<td id="${key}">`
+        : /* html */`<td id="${escapeHTML(key)}">`
       }${key === 'mutuallyConnectedUsers' || key === 'connectedUsers'
         ? /* html */`
-          <chat-m-connected-users uid='${selfUid}' ${key === 'connectedUsers' ? 'show-lone-providers' : ''}>
+          <chat-m-connected-users uid='${escapeHTML(selfUid)}' ${key === 'connectedUsers' ? 'show-lone-providers' : ''}>
             <template>${escapeHTML(JSON.stringify({ connectedUsers: user[key] }))}</template>
           </chat-m-connected-users>
         `
@@ -492,13 +492,13 @@ export default class User extends Intersection() {
             </wct-dialog-clipboard>
           `
           : key === 'nickname'
-            ? /* html */`<chat-a-nick-name uid='${user.uid}' nickname="${escapeHTML(user.nickname)}"${user.isSelf ? ' self' : ''}></chat-a-nick-name>`
+            ? /* html */`<chat-a-nick-name uid='${escapeHTML(user.uid)}' nickname="${escapeHTML(user.nickname)}"${user.isSelf ? ' self' : ''}></chat-a-nick-name>`
             : typeof user[key] === 'string' && user[key].includes('epoch') && key !== 'uid'
-              ? new Date(JSON.parse(user[key]).epoch).toLocaleString(navigator.language)
+              ? new Date(parseEpoch(user[key])).toLocaleString(navigator.language)
               : typeof user[key] === 'object'
-                ? JSON.stringify(user[key])
+                ? escapeHTML(JSON.stringify(user[key]))
                 : key === 'locationOrigin'
-                  ? `<a href="${user[key]}" target=_blank>${user[key]}</a>`
+                  ? `<a href="${escapeHTML(user[key])}" target=_blank>${escapeHTML(user[key])}</a>`
                   : escapeHTML(user[key])
       }${onlyInnerHTML
         ? ''
