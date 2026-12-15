@@ -77,7 +77,7 @@ export default class KeyRequestMessage extends Shadow() {
       if (event.detail.error) return
       const keyContainers = event.detail.deleted || []
       if (event.detail.decrypted) keyContainers.push(event.detail.decrypted)
-      const keyContainer = keyContainers.find(keyContainer => keyContainer.key.epoch === this.textObj.key.epoch)
+      const keyContainer = keyContainers.find(keyContainer => keyContainer.key.epoch === this.textObj.key?.epoch)
       if (!keyContainer) return
       this.update(event.detail.deleted?.length ? undefined : keyContainer)
     }
@@ -185,7 +185,7 @@ export default class KeyRequestMessage extends Shadow() {
             <wct-icon-mdx id=icon title="Request key" icon-url="../../../../../../img/icons/key-square.svg" size="3em" hover-selector="a"></wct-icon-mdx>
             <p>"${
               // @ts-ignore
-              escapeHTML(this.textObj.key.public?.name || this.textObj.public?.name)}" requested...</p>
+              escapeHTML(this.textObj.key?.public?.name || this.textObj.public?.name)}" requested...</p>
           </a>
         </section>
       `
@@ -208,7 +208,7 @@ export default class KeyRequestMessage extends Shadow() {
       detail: {
         resolve,
         // @ts-ignore
-        epoch: this.textObj.key.epoch
+        epoch: this.textObj.key?.epoch
       },
       bubbles: true,
       cancelable: true,
@@ -223,7 +223,7 @@ export default class KeyRequestMessage extends Shadow() {
           <wct-icon-mdx id=icon title="Request key" icon-url="../../../../../../img/icons/key-square.svg" size="3em" hover-selector="a"></wct-icon-mdx>
           <p>"${
             // @ts-ignore
-            escapeHTML(keyContainer.public?.name || this.textObj.key.public?.name || this.textObj.public?.name)}"</p>
+            escapeHTML(keyContainer.public?.name || this.textObj.key?.public?.name || this.textObj.public?.name)}"</p>
         </a>
       `
     } else {
@@ -234,7 +234,7 @@ export default class KeyRequestMessage extends Shadow() {
           <wct-icon-mdx id=icon title="Request key" icon-url="../../../../../../img/icons/key-square.svg" size="3em" hover-selector="a"></wct-icon-mdx>
           <p>"${
             // @ts-ignore
-            escapeHTML(this.textObj.key.public?.name || this.textObj.public?.name)}" is unknown</p>
+            escapeHTML(this.textObj.key?.public?.name || this.textObj.public?.name)}" is unknown</p>
         </a>
       `
     }
@@ -242,7 +242,7 @@ export default class KeyRequestMessage extends Shadow() {
   }
 
   renderHexColor () {
-    getHexColor(this.textObj.key.epoch).then(hex => this.icon.setAttribute('style', `--color: ${hex}`))
+    getHexColor(this.textObj.key?.epoch).then(hex => this.icon.setAttribute('style', `--color: ${hex}`))
   }
 
   get section () {
