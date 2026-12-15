@@ -494,7 +494,7 @@ export default class Users extends Shadow() {
         </wct-load-template-tag>
       `
       let userNode
-      if ((userNode = targetList.querySelector(`[uid='${CSS.escape(user.uid)}']`) || otherList.querySelector(`[uid='${user.uid}']`))) {
+      if ((userNode = targetList.querySelector(`[uid='${CSS.escape(user.uid)}']`) || otherList.querySelector(`[uid='${CSS.escape(user.uid)}']`))) {
         if (!targetList.contains(userNode)) {
           const intersectingEl = otherList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`) || targetList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`)
           targetList.appendChild(userNode)
