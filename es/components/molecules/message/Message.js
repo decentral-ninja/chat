@@ -679,7 +679,7 @@ export default class Message extends WebWorker(Intersection()) {
         break
       default:
         if (!textObj.text.includes('<')) {
-          textObj.text = textObj.text?.replace(/(https?:\/\/[^\s]+)/g, url => {
+          textObj.text = textObj.text?.replace(/(https?:\/\/[^\s"']+)/g, url => {
           // route room on ipfs hosts within the same origin
             let linkUrl = url
             if ((url.includes('/ipfs/') || url.includes('.ipfs.')) && url.includes('room=')) {
@@ -694,7 +694,7 @@ export default class Message extends WebWorker(Intersection()) {
           })
         }
         if (textObj.text.includes('magnet:') && !isInsideDialog) {
-          textObj.text = textObj.text?.replace(/(magnet?:[^\s]+)/g, url => /* html */`<v-webtorrent torrent-id="${url}" manual-interaction uid='${textObj.uid}' room="${roomName}" timestamp="${textObj.timestamp}"${textObj.isSelf ? ' self' : ''}>
+          textObj.text = textObj.text?.replace(/(magnet?:[^\s"']+)/g, url => /* html */`<v-webtorrent torrent-id="${url}" manual-interaction uid='${textObj.uid}' room="${roomName}" timestamp="${textObj.timestamp}"${textObj.isSelf ? ' self' : ''}>
             <video hidden slot=video controls></video>
             <audio hidden slot=audio controls></audio>
             <img hidden slot=img>
