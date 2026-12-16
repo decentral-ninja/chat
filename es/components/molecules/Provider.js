@@ -126,7 +126,7 @@ export default class Provider extends Intersection() {
               href="${escapeHTML(shareValue)}"
               href-title="provider - ${escapeHTML(shareValue)}"
               chat-add-type="share-provider"
-              chat-add-id="${this.getAttribute('id')}"
+              chat-add-id="${escapeHTML(this.getAttribute('id'))}"
               no-navigator-share
             ></chat-m-share-dialog>
           `
@@ -589,7 +589,7 @@ export default class Provider extends Intersection() {
           </details>
         </wct-details>
         <div class=icons style="grid-area: notification">
-          <chat-m-notifications room="${escapeHTML(this.roomName)}" hostname="${Array.from(this.data?.urls || [])?.[0]?.[1].url.hostname || ''}" on-connected-request-notifications allow-mute no-click no-hover></chat-m-notifications>
+          <chat-m-notifications room="${escapeHTML(this.roomName)}" hostname="${escapeHTML(Array.from(this.data?.urls || [])?.[0]?.[1].url.hostname || '')}" on-connected-request-notifications allow-mute no-click no-hover></chat-m-notifications>
           <wct-icon-mdx id=share title=share icon-url="../../../../../../img/icons/share-3.svg" size="2em"></wct-icon-mdx>
         </div>
         <div id=url style="grid-area: url">
@@ -763,7 +763,7 @@ export default class Provider extends Intersection() {
 
   static updateSelect (select, value, selected) {
     let option
-    if (!(option = select.querySelector(`option[value="${value}"]`))) {
+    if (!(option = select.querySelector(`option[value="${CSS.escape(value)}"]`))) {
       option = document.createElement('option')
       option.value = option.textContent = value
       select.appendChild(option)
@@ -832,11 +832,16 @@ export default class Provider extends Intersection() {
         tempDiv.innerHTML = providerFallbacks.reduce((acc, [name, providers]) => {
           return acc + providers.reduce((acc, href) => {
             // render or update
-            const url = new URL(href)
+            let url
+            try {
+              url = new URL(href)
+            } catch (error) {
+              return acc
+            }
             // @ts-ignore
             const id = `${self.Environment?.providerNamespace || 'p_'}${url.hostname.replaceAll('.', '-')}` // string <ident> without dots https://developer.mozilla.org/en-US/docs/Web/CSS/ident
-            const renderProviderName = () => /* html */`<div><chat-a-provider-name id="${id}" provider-dialog-show-event><span name>${name}${separator}${url.origin}</span></chat-a-provider-name><span>&nbsp;(${name})</span></div>`
-            if (!this.detailsFallbacks.querySelector(`#${id}`) && urlInfo.hostname !== url.hostname) return acc + renderProviderName()
+            const renderProviderName = () => /* html */`<div><chat-a-provider-name id="${escapeHTML(id)}" provider-dialog-show-event><span name>${escapeHTML(`${name}${separator}${url.origin}`)}</span></chat-a-provider-name><span>&nbsp;(${escapeHTML(name)})</span></div>`
+            if (!this.detailsFallbacks.querySelector(`#${CSS.escape(id)}`) && urlInfo.hostname !== url.hostname) return acc + renderProviderName()
             return acc
           }, '')
         }, '')

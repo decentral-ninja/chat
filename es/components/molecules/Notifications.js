@@ -71,12 +71,12 @@ export default class Notifications extends Hover() {
           this.setAttribute('has-notifications', '')
           if (typeof navigator.setAppBadge === 'function') navigator.setAppBadge(notificationsCounter)
           document.title = `(${textContent}) ${document.title.replace(/\(\d.*\)\s/g, '')}`
-        } else if (typeof navigator.clearAppBadge === 'function') {
+        } else {
           if (!this.hasAttribute('allow-mute')) this.hidden = true
           this.iconStatesEl.removeAttribute('counter')
           this.removeAttribute('has-notifications')
-          navigator.clearAppBadge()
-          document.title = document.title.replace(/\(\d+\)\s/g, '')
+          if (typeof navigator.clearAppBadge === 'function') navigator.clearAppBadge()
+          document.title = document.title.replace(/\(\d+\+?\)\s/g, '')
         }
         this.iconStatesEl.removeAttribute('updating')
       }

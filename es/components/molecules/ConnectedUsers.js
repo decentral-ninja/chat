@@ -171,7 +171,7 @@ export default class ConnectedUsers extends Shadow() {
             if ((detail = this.details.find(detail => detail.getAttribute('uid') === connectedUser.uid))) {
               // create provider in case not found, do nothing by illegal query selector.
               try {
-                if (!detail.root.querySelector(`chat-a-provider-name#${providerId}`)) {
+                if (!detail.root.querySelector(`chat-a-provider-name#${CSS.escape(providerId)}`)) {
                   const div = document.createElement('div')
                   div.innerHTML = providerNameString
                   detail.details.appendChild(div.children[0])
@@ -201,7 +201,7 @@ export default class ConnectedUsers extends Shadow() {
           if ((detail = this.loneProviders.querySelector('wct-details'))) {
             // create provider in case not found, do nothing by illegal query selector.
             try {
-              if (!detail.root.querySelector(`chat-a-provider-name#${providerId}`)) {
+              if (!detail.root.querySelector(`chat-a-provider-name#${CSS.escape(providerId)}`)) {
                 const div = document.createElement('div')
                 div.innerHTML = providerNameString
                 detail.details.appendChild(div.children[0])

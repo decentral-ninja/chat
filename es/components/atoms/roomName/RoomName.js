@@ -155,10 +155,10 @@ export default class RoomName extends Shadow() {
   renderHTML (room) {
     const loadingString = 'Loading...'
     const roomName = this.roomName ? escapeHTML(this.roomName) : loadingString
-    this.setAttribute('title', roomName)
+    this.setAttribute('title', this.roomName || loadingString)
     this.html = ''
     // @ts-ignore
-    this.html = /* html */`<a ${this.hasAttribute('route') ? `route="${this.getAttribute('route')}"` : room?.locationHref ? `route href="${room.locationHref}"` : roomName === loadingString ? '' : `route href="?page=/chat&room=${roomName}&${self.Environment?.providerQuery}"`}>
+    this.html = /* html */`<a ${this.hasAttribute('route') ? `route="${this.getAttribute('route')}"` : room?.locationHref ? `route href="${room.locationHref}"` : roomName === loadingString ? '' : `route href="?page=/chat&room=${escapeHTML(encodeURIComponent(roomName))}&${self.Environment?.providerQuery}"`}>
       <div>${roomName}</div>
       <div class=aka>${room?.aka ? escapeHTML(room.aka) : ''}</div>
     </a>`

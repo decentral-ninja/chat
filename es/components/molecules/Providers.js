@@ -626,10 +626,15 @@ export default class Providers extends WebWorker(Shadow()) {
         })
       }
       // @ts-ignore
-      if (parentNodes.some(parentNode => (node = parentNode.querySelector(`[${attributeName}='${attributeValue}']`)))) node.classList.add('active')
+      if (parentNodes.some(parentNode => (node = parentNode.querySelector(`[${attributeName}='${CSS.escape(attributeValue)}']`)))) node.classList.add('active')
       // generate provider in case this provider is not present
       if (!node && name && href) {
-        const url = new URL(href)
+        let url
+        try {
+          url = new URL(href)
+        } catch (error) {
+          return
+        }
         const tempDiv = document.createElement('div')
         tempDiv.innerHTML = Providers.renderProvider(attributeValue, name, 0, {
           origins: ['get-info'],
@@ -686,7 +691,7 @@ export default class Providers extends WebWorker(Shadow()) {
       const providerHasPerformanceIssues = performanceIssueProviders?.includes(name)
       const renderProvider = () => Providers.renderProvider(id, name, i, providerData, roomName, undefined, providerHasPerformanceIssues)
       let provider
-      if ((provider = div.querySelector(`#${id}`))) {
+      if ((provider = div.querySelector(`#${CSS.escape(id)}`))) {
         if (typeof provider.update === 'function') {
           // providerDialogWasClosed gives indication to provider updateOrder
           // force triggers removeDataUpdating on provider, since it got fresh data when forced (renderDataForce) since this occurs on fresh data
@@ -775,7 +780,7 @@ export default class Providers extends WebWorker(Shadow()) {
   }
 
   get providersDiv () {
-    return this.dialog.root.querySelector('#providers')
+    return this.dialog?.root?.querySelector('#providers')
   }
 
   get providersDivGrids () {
@@ -803,7 +808,7 @@ export default class Providers extends WebWorker(Shadow()) {
   }
 
   isDialogOpen () {
-    return this.dialog.root.querySelector('dialog[open]')
+    return this.dialog?.root?.querySelector('dialog[open]')
   }
 
   get globalEventTarget () {
