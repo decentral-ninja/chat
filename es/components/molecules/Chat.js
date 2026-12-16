@@ -224,7 +224,12 @@ export default class Chat extends Resize() {
       }, 200)
     }
 
-    this.scrollEventListener = event => !this.isFullscreen && this.getMainScrollElDetail().then(mainScrollElDetail => (this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop))
+    this.isScrollingDown = true
+    this.scrollEventListener = event => !this.isFullscreen && this.getMainScrollElDetail().then(mainScrollElDetail => {
+      const mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop
+      if (this.mainScrollFromBottom !== undefined && this.mainScrollFromBottom !== mainScrollFromBottom) this.isScrollingDown = this.mainScrollFromBottom > mainScrollFromBottom
+      this.mainScrollFromBottom = mainScrollFromBottom
+    })
   }
 
   connectedCallback () {
@@ -274,8 +279,8 @@ export default class Chat extends Resize() {
   resizeCallback (entries) {
     if (this.isFullscreen) return
     const adjustMainScrollElDetail = mainScrollElDetailEl => {
-      // to fix main scrollTop it must be at least 1px different
-      if (this.mainScrollFromBottom !== undefined && Math.abs(mainScrollElDetailEl.scrollHeight - this.mainScrollHeight) > 0) mainScrollElDetailEl.scrollTop = mainScrollElDetailEl.scrollHeight - this.mainScrollFromBottom
+      const isNearBottom = this.mainScrollFromBottom - mainScrollElDetailEl.clientHeight < 75
+      if (this.mainScrollFromBottom !== undefined && mainScrollElDetailEl.scrollHeight !== this.mainScrollHeight && (!this.isScrollingDown || isNearBottom)) mainScrollElDetailEl.scrollTop = mainScrollElDetailEl.scrollHeight - this.mainScrollFromBottom
       this.mainScrollHeight = mainScrollElDetailEl.scrollHeight
       this.mainScrollFromBottom = mainScrollElDetailEl.scrollHeight - mainScrollElDetailEl.scrollTop
     }
