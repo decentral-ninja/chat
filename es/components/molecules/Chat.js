@@ -219,12 +219,12 @@ export default class Chat extends Resize() {
       clearTimeout(resizeTimeout)
       this.removeEventListener('message-intersection', this.messageIntersectionEventListener)
       resizeTimeout = setTimeout(() => {
-        this.scrollLastMemorizedIntoView()
+        if (!this.isFullscreen) this.scrollLastMemorizedIntoView()
         this.addEventListener('message-intersection', this.messageIntersectionEventListener)
       }, 200)
     }
 
-    this.scrollEventListener = event => this.getMainScrollElDetail().then(mainScrollElDetail => (this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop))
+    this.scrollEventListener = event => !this.isFullscreen && this.getMainScrollElDetail().then(mainScrollElDetail => (this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop))
   }
 
   connectedCallback () {
@@ -270,6 +270,7 @@ export default class Chat extends Resize() {
   }
 
   resizeCallback (entries) {
+    if (this.isFullscreen) return
     this.getMainScrollElDetail().then(mainScrollElDetail => {
       // to fix main scrollTop it must be at least 100px different
       if (this.mainScrollFromBottom !== undefined && Math.abs(mainScrollElDetail.el.scrollHeight - this.mainScrollHeight) > 100) mainScrollElDetail.el.scrollTop = mainScrollElDetail.el.scrollHeight - this.mainScrollFromBottom
@@ -660,5 +661,9 @@ export default class Chat extends Resize() {
 
   get sectionEmpty () {
     return this.root.querySelector('section#empty')
+  }
+
+  get isFullscreen () {
+    return !!document.fullscreenElement
   }
 }
