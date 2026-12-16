@@ -1,5 +1,5 @@
 // @ts-check
-import { Shadow } from '../../../../event-driven-web-components-prototypes/src/Shadow.js'
+import { Resize } from '../../../../event-driven-web-components-prototypes/src/Resize.js'
 import { scrollElIntoView } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 import { escapeHTML } from '../../../../event-driven-web-components-prototypes/src/helpers/Helpers.js'
 
@@ -14,7 +14,7 @@ import { escapeHTML } from '../../../../event-driven-web-components-prototypes/s
  * @export
  * @class Chat
  */
-export default class Chat extends Shadow() {
+export default class Chat extends Resize() {
   constructor (options = {}, ...args) {
     super({ importMetaUrl: import.meta.url, tabindex: 'no-tabindex', ...options }, ...args)
 
@@ -223,6 +223,8 @@ export default class Chat extends Shadow() {
         this.addEventListener('message-intersection', this.messageIntersectionEventListener)
       }, 200)
     }
+
+    this.scrollEventListener = event => !this.isFullscreen && this.getMainScrollElDetail().then(mainScrollElDetail => (this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop))
   }
 
   connectedCallback () {
@@ -230,6 +232,9 @@ export default class Chat extends Shadow() {
     this.getMainScrollElDetail().then(mainScrollElDetail => {
       // @ts-ignore
       self.mainScrollElement = mainScrollElDetail.el
+      mainScrollElDetail.el.addEventListener('scroll', this.scrollEventListener, {passive: true})
+      this.mainScrollHeight = mainScrollElDetail.el.scrollHeight
+      this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop
     })
     if (this.shouldRenderCSS()) this.renderCSS()
     if (this.shouldRenderHTML()) {
@@ -250,6 +255,7 @@ export default class Chat extends Shadow() {
       })
       this.addEventListener('message-intersection', this.messageIntersectionEventListener) // add this listener after render, to avoid intersection events before all messages are loaded
     }
+    this.resizeObserveStart(this.ul)
     this.globalEventTarget.addEventListener('chat-scroll', this.chatScrollEventListener)
     this.globalEventTarget.addEventListener('yjs-chat-update', this.chatUpdateEventListener)
     self.addEventListener('resize', this.resizeListener)
@@ -258,10 +264,24 @@ export default class Chat extends Shadow() {
   disconnectedCallback () {
     super.disconnectedCallback()
     // use mainScrollElement as intersection options root
+    this.getMainScrollElDetail().then(mainScrollElDetail => mainScrollElDetail.el.removeEventListener('scroll', this.scrollEventListener))
     this.globalEventTarget.removeEventListener('chat-scroll', this.chatScrollEventListener)
     this.globalEventTarget.removeEventListener('yjs-chat-update', this.chatUpdateEventListener)
     this.removeEventListener('message-intersection', this.messageIntersectionEventListener)
     self.removeEventListener('resize', this.resizeListener)
+  }
+
+  resizeCallback (entries) {
+    if (this.isFullscreen) return
+    const adjustMainScrollElDetail = mainScrollElDetailEl => {
+      // to fix main scrollTop it must be at least 1px different
+      if (this.mainScrollFromBottom !== undefined && Math.abs(mainScrollElDetailEl.scrollHeight - this.mainScrollHeight) > 0) mainScrollElDetailEl.scrollTop = mainScrollElDetailEl.scrollHeight - this.mainScrollFromBottom
+      this.mainScrollHeight = mainScrollElDetailEl.scrollHeight
+      this.mainScrollFromBottom = mainScrollElDetailEl.scrollHeight - mainScrollElDetailEl.scrollTop
+    }
+    // @ts-ignore
+    if (self.mainScrollElement) adjustMainScrollElDetail(self.mainScrollElement)
+    this.getMainScrollElDetail().then(mainScrollElDetail => adjustMainScrollElDetail(mainScrollElDetail.el))
   }
 
   /**
@@ -305,7 +325,11 @@ export default class Chat extends Shadow() {
       :host > ul > * {
         overflow-anchor: none;
       }
-      :host > ul > [scroll-target], :host > ul > [anchor] {
+      :host > ul:not(:has(> :where([anchor], [scroll-target]))) > *:last-child,
+      :host > ul:not(:has(> [anchor])) > [scroll-target],
+      :host > ul:not(:has(> [scroll-target])) > [anchor],
+      :host > ul > [anchor]:has(~ [scroll-target]),
+      :host > ul > .deleted {
         overflow-anchor: auto;
       }
       :host > ul > .deleted {
@@ -505,7 +529,9 @@ export default class Chat extends Shadow() {
 
   scrollElIntoView (...args) {
     // @ts-ignore
-    return scrollElIntoView(...args)
+    const result = scrollElIntoView(...args)
+    this.getMainScrollElDetail().then(mainScrollElDetail => (this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop))
+    return result
   }
 
   async getMainScrollElDetail () {
