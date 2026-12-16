@@ -224,7 +224,7 @@ export default class Chat extends Resize() {
       }, 200)
     }
 
-    this.isScrollingDown = true
+    this.isScrollingDown = false
     this.scrollEventListener = event => !this.isFullscreen && this.getMainScrollElDetail().then(mainScrollElDetail => {
       const mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop
       if (this.mainScrollFromBottom !== undefined && this.mainScrollFromBottom !== mainScrollFromBottom) this.isScrollingDown = this.mainScrollFromBottom > mainScrollFromBottom
@@ -327,13 +327,14 @@ export default class Chat extends Resize() {
       :host > ul > wct-load-template-tag {
         min-height: var(--chat-m-message-min-height);
       }
-      :host > ul > * {
+      :host(:not([is-scrolling-down])) > ul > * {
         overflow-anchor: none;
       }
       :host > ul:not(:has(> :where([anchor], [scroll-target]))) > *:last-child,
       :host > ul:not(:has(> [anchor])) > [scroll-target],
       :host > ul:not(:has(> [scroll-target])) > [anchor],
       :host > ul > [anchor]:has(~ [scroll-target]),
+      :host > ul > [anchor][scroll-target],
       :host > ul > .deleted {
         overflow-anchor: auto;
       }
@@ -657,6 +658,19 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     })))
+  }
+
+  set isScrollingDown (value) {
+    if (value) {
+      this.setAttribute('is-scrolling-down', '')
+    } else {
+      this.removeAttribute('is-scrolling-down')
+    }
+    this._isScrollingDown = value
+  }
+
+  get isScrollingDown () {
+    return this._isScrollingDown
   }
 
   get ul () {
