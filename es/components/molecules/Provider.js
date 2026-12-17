@@ -830,6 +830,7 @@ export default class Provider extends Intersection() {
       const renderProviderFallbacks = providerFallbacks => {
         const tempDiv = document.createElement('div')
         tempDiv.innerHTML = providerFallbacks.reduce((acc, [name, providers]) => {
+          if (!Array.isArray(providers)) return acc
           return acc + providers.reduce((acc, href) => {
             // render or update
             let url

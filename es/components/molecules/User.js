@@ -497,7 +497,7 @@ export default class User extends Intersection() {
               ? new Date(parseEpoch(user[key])).toLocaleString(navigator.language)
               : typeof user[key] === 'object'
                 ? escapeHTML(JSON.stringify(user[key]))
-                : key === 'locationOrigin'
+                : key === 'locationOrigin' && /^https?:\/\//.test(user[key])
                   ? `<a href="${escapeHTML(user[key])}" target=_blank>${escapeHTML(user[key])}</a>`
                   : escapeHTML(user[key])
       }${onlyInnerHTML
