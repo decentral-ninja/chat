@@ -89,6 +89,7 @@ export default class Message extends WebWorker(Intersection()) {
     this.dblclickEventListener = event => this.clickEventListener(event)
 
     this.webtorrentLoadEventListener = async event => {
+      // loading lazy by scrolling
       if (this.getAttribute('from-load-template-tag') === 'lazy') {
         // got enhanced with better overflow-anchor at molecules/Chat.js and scrollEventListener
         /* this.dispatchEvent(new CustomEvent('chat-scroll', {
@@ -101,9 +102,9 @@ export default class Message extends WebWorker(Intersection()) {
           composed: true
         })) */
       } else if (this.hasAttribute('scroll-target')) {
-        this.dispatchEvent(new CustomEvent('chat-scroll', {
+        this.dispatchEvent(new CustomEvent('chat-scroll-once', {
           detail: {
-            scrollEl: (await this.textObj).replyTo?.timestamp
+            scrollEl: (await this.textObj).timestamp
           },
           bubbles: true,
           cancelable: true,

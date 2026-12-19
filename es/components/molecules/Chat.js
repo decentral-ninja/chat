@@ -57,7 +57,7 @@ export default class Chat extends Resize() {
             this.sectionEmpty.classList.remove('hidden')
           }
         }
-        // use mainScrollElement as intersection options root
+        // use mainScrollElement as intersection options root at message self-root-name
         // @ts-ignore
         this.getMainScrollElDetail().then(mainScrollElDetail => (self.mainScrollElement = mainScrollElDetail.el))
         // Attention: NO async here when appending to the dom!
@@ -165,7 +165,6 @@ export default class Chat extends Resize() {
     this.messageIntersectionEventListener = event => {
       // messages intersecting with the upper half resp. top of the screen
       if (event.detail.entry.boundingClientRect.top < self.innerHeight / 2) {
-        event.detail.target.removeAttribute('anchor')
         clearTimeout(timeout)
         timeout = setTimeout(async () => {
           const mainScrollElDetail = await this.getMainScrollElDetail()
@@ -190,8 +189,15 @@ export default class Chat extends Resize() {
             }))
           }
         }, 1000)
+        if (this.isScrollingDown) {
+          this.scrollAnchor = event.detail.target
+          this.previousTop = this.scrollAnchor.getBoundingClientRect().top
+        }
       } else {
-        event.detail.target.setAttribute('anchor', '')
+        if (!this.isScrollingDown) {
+          this.scrollAnchor = event.detail.target
+          this.previousTop = this.scrollAnchor.getBoundingClientRect().top
+        }
       }
     }
 
@@ -224,22 +230,23 @@ export default class Chat extends Resize() {
       }, 200)
     }
 
-    this.isScrollingDown = false
+    let lastMainScrollFromBottom = 0
     this.scrollEventListener = event => !this.isFullscreen && this.getMainScrollElDetail().then(mainScrollElDetail => {
       const mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop
-      if (this.mainScrollFromBottom !== undefined && this.mainScrollFromBottom !== mainScrollFromBottom) this.isScrollingDown = this.mainScrollFromBottom > mainScrollFromBottom
-      this.mainScrollFromBottom = mainScrollFromBottom
+      this.isScrollingDown = lastMainScrollFromBottom > mainScrollFromBottom
+      lastMainScrollFromBottom = mainScrollFromBottom
+      this.previousTop = this.scrollAnchor
+        ? this.scrollAnchor.getBoundingClientRect().top
+        : undefined
     })
   }
 
   connectedCallback () {
-    // use mainScrollElement as intersection options root
+    // use mainScrollElement as intersection options root at message self-root-name
     this.getMainScrollElDetail().then(mainScrollElDetail => {
       // @ts-ignore
       self.mainScrollElement = mainScrollElDetail.el
       mainScrollElDetail.el.addEventListener('scroll', this.scrollEventListener, {passive: true})
-      this.mainScrollHeight = mainScrollElDetail.el.scrollHeight
-      this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop
     })
     if (this.shouldRenderCSS()) this.renderCSS()
     if (this.shouldRenderHTML()) {
@@ -262,6 +269,7 @@ export default class Chat extends Resize() {
     }
     this.resizeObserveStart(this.ul)
     this.globalEventTarget.addEventListener('chat-scroll', this.chatScrollEventListener)
+    this.globalEventTarget.addEventListener('chat-scroll-once', this.chatScrollEventListener, {once: true})
     this.globalEventTarget.addEventListener('yjs-chat-update', this.chatUpdateEventListener)
     self.addEventListener('resize', this.resizeListener)
   }
@@ -271,22 +279,19 @@ export default class Chat extends Resize() {
     // use mainScrollElement as intersection options root
     this.getMainScrollElDetail().then(mainScrollElDetail => mainScrollElDetail.el.removeEventListener('scroll', this.scrollEventListener))
     this.globalEventTarget.removeEventListener('chat-scroll', this.chatScrollEventListener)
+    this.globalEventTarget.removeEventListener('chat-scroll-once', this.chatScrollEventListener)
     this.globalEventTarget.removeEventListener('yjs-chat-update', this.chatUpdateEventListener)
     this.removeEventListener('message-intersection', this.messageIntersectionEventListener)
     self.removeEventListener('resize', this.resizeListener)
   }
 
   resizeCallback (entries) {
-    if (this.isFullscreen) return
-    const adjustMainScrollElDetail = mainScrollElDetailEl => {
-      const isNearBottom = this.mainScrollFromBottom - mainScrollElDetailEl.clientHeight < 75
-      if (this.mainScrollFromBottom !== undefined && mainScrollElDetailEl.scrollHeight !== this.mainScrollHeight && (!this.isScrollingDown || isNearBottom)) mainScrollElDetailEl.scrollTop = mainScrollElDetailEl.scrollHeight - this.mainScrollFromBottom
-      this.mainScrollHeight = mainScrollElDetailEl.scrollHeight
-      this.mainScrollFromBottom = mainScrollElDetailEl.scrollHeight - mainScrollElDetailEl.scrollTop
-    }
-    // @ts-ignore
-    if (self.mainScrollElement) adjustMainScrollElDetail(self.mainScrollElement)
-    this.getMainScrollElDetail().then(mainScrollElDetail => adjustMainScrollElDetail(mainScrollElDetail.el))
+    const newTop = this.scrollAnchor
+      ? this.scrollAnchor.getBoundingClientRect().top
+      : undefined
+    if (newTop !== undefined && this.previousTop !== undefined) this.getMainScrollElDetail().then(mainScrollElDetail => {
+      mainScrollElDetail.el.scrollTop += newTop - this.previousTop
+    })
   }
 
   /**
@@ -327,16 +332,8 @@ export default class Chat extends Resize() {
       :host > ul > wct-load-template-tag {
         min-height: var(--chat-m-message-min-height);
       }
-      :host(:not([is-scrolling-down])) > ul > * {
+      :host > ul > * {
         overflow-anchor: none;
-      }
-      :host > ul:not(:has(> :where([anchor], [scroll-target]))) > *:last-child,
-      :host > ul:not(:has(> [anchor])) > [scroll-target],
-      :host > ul:not(:has(> [scroll-target])) > [anchor],
-      :host > ul > [anchor]:has(~ [scroll-target]),
-      :host > ul > [anchor][scroll-target],
-      :host > ul > .deleted {
-        overflow-anchor: auto;
       }
       :host > ul > .deleted {
         overflow: hidden;
@@ -535,9 +532,7 @@ export default class Chat extends Resize() {
 
   scrollElIntoView (...args) {
     // @ts-ignore
-    const result = scrollElIntoView(...args)
-    this.getMainScrollElDetail().then(mainScrollElDetail => (this.mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop))
-    return result
+    return scrollElIntoView(...args)
   }
 
   async getMainScrollElDetail () {
@@ -658,19 +653,6 @@ export default class Chat extends Resize() {
       cancelable: true,
       composed: true
     })))
-  }
-
-  set isScrollingDown (value) {
-    if (value) {
-      this.setAttribute('is-scrolling-down', '')
-    } else {
-      this.removeAttribute('is-scrolling-down')
-    }
-    this._isScrollingDown = value
-  }
-
-  get isScrollingDown () {
-    return this._isScrollingDown
   }
 
   get ul () {
