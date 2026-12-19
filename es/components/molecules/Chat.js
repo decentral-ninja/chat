@@ -673,10 +673,10 @@ export default class Chat extends Resize() {
 
   get scrollAnchor () {
     if (this._scrollAnchor?.isConnected) {
-      this.setAttribute('has-anchor', '')
+      if (!this.hasAttribute('has-anchor')) this.setAttribute('has-anchor', '')
       return this._scrollAnchor
     }
-    this.removeAttribute('has-anchor')
+    if (this.hasAttribute('has-anchor')) this.removeAttribute('has-anchor')
     return undefined
   }
 
