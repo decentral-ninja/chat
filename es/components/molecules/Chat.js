@@ -191,12 +191,12 @@ export default class Chat extends Resize() {
         }, 1000)
         if (this.isScrollingDown) {
           this.scrollAnchor = event.detail.target
-          this.previousTop = this.scrollAnchor.getBoundingClientRect().top
+          this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
         }
       } else {
         if (!this.isScrollingDown) {
           this.scrollAnchor = event.detail.target
-          this.previousTop = this.scrollAnchor.getBoundingClientRect().top
+          this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
         }
       }
     }
@@ -235,9 +235,8 @@ export default class Chat extends Resize() {
       const mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop
       this.isScrollingDown = lastMainScrollFromBottom > mainScrollFromBottom
       lastMainScrollFromBottom = mainScrollFromBottom
-      this.previousTop = this.scrollAnchor
-        ? this.scrollAnchor.getBoundingClientRect().top
-        : undefined
+      this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
+      this.isNearBottom = mainScrollFromBottom - mainScrollElDetail.el.clientHeight < 75
     })
   }
 
@@ -286,10 +285,10 @@ export default class Chat extends Resize() {
   }
 
   resizeCallback (entries) {
-    const newTop = this.scrollAnchor
-      ? this.scrollAnchor.getBoundingClientRect().top
-      : undefined
+    if (this.isFullscreen) return
+    const newTop = this.scrollAnchor?.getBoundingClientRect().top
     if (newTop !== undefined && this.previousTop !== undefined) this.getMainScrollElDetail().then(mainScrollElDetail => {
+      if (this.isNearBottom) return (mainScrollElDetail.el.scrollTop = mainScrollElDetail.el.scrollHeight)
       mainScrollElDetail.el.scrollTop += newTop - this.previousTop
     })
   }
@@ -666,6 +665,14 @@ export default class Chat extends Resize() {
 
   get sectionEmpty () {
     return this.root.querySelector('section#empty')
+  }
+
+  set scrollAnchor (value) {
+    this._scrollAnchor = value
+  }
+
+  get scrollAnchor () {
+    return this._scrollAnchor.isConnected ? this._scrollAnchor : undefined
   }
 
   get isFullscreen () {
