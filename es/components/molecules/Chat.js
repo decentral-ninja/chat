@@ -286,10 +286,10 @@ export default class Chat extends Resize() {
 
   resizeCallback (entries) {
     if (this.isFullscreen) return
-    const newTop = this.scrollAnchor?.getBoundingClientRect().top
-    if (newTop !== undefined && this.previousTop !== undefined) this.getMainScrollElDetail().then(mainScrollElDetail => {
+    this.getMainScrollElDetail().then(mainScrollElDetail => {
+      const newTop = this.scrollAnchor?.getBoundingClientRect().top
       if (this.isNearBottom) return (mainScrollElDetail.el.scrollTop = mainScrollElDetail.el.scrollHeight)
-      mainScrollElDetail.el.scrollTop += newTop - this.previousTop
+      if (newTop !== undefined && this.previousTop !== undefined) mainScrollElDetail.el.scrollTop += newTop - this.previousTop
     })
   }
 
