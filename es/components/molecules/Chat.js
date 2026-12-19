@@ -189,7 +189,7 @@ export default class Chat extends Resize() {
             }))
           }
         }, 1000)
-        if (this.isScrollingDown) {
+        if (this.isScrollingDown && !this.isNearBottom) {
           this.scrollAnchor = event.detail.target
           this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
         }
@@ -236,7 +236,7 @@ export default class Chat extends Resize() {
       this.isScrollingDown = lastMainScrollFromBottom > mainScrollFromBottom
       lastMainScrollFromBottom = mainScrollFromBottom
       this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
-      this.isNearBottom = mainScrollFromBottom - mainScrollElDetail.el.clientHeight < 75
+      this.isNearBottom = mainScrollElDetail.isScrolledBottom()
     })
   }
 
@@ -331,7 +331,7 @@ export default class Chat extends Resize() {
       :host > ul > wct-load-template-tag {
         min-height: var(--chat-m-message-min-height);
       }
-      :host > ul > * {
+      :host([has-anchor]) > ul > * {
         overflow-anchor: none;
       }
       :host > ul > .deleted {
@@ -672,7 +672,12 @@ export default class Chat extends Resize() {
   }
 
   get scrollAnchor () {
-    return this._scrollAnchor.isConnected ? this._scrollAnchor : undefined
+    if (this._scrollAnchor?.isConnected) {
+      this.setAttribute('has-anchor', '')
+      return this._scrollAnchor
+    }
+    this.removeAttribute('has-anchor')
+    return undefined
   }
 
   get isFullscreen () {
