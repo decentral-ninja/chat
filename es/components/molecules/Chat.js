@@ -189,12 +189,12 @@ export default class Chat extends Resize() {
             }))
           }
         }, 1000)
-        if (this.isScrollingDown && !this.isNearBottom) {
+        if (this.isScrollingDown && !this.isNearBottom && !this.isFullscreen) {
           this.scrollAnchor = event.detail.target
           this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
         }
       } else {
-        if (!this.isScrollingDown) {
+        if (!this.isScrollingDown && !this.isFullscreen) {
           this.scrollAnchor = event.detail.target
           this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
         }
@@ -233,7 +233,7 @@ export default class Chat extends Resize() {
     let lastMainScrollFromBottom = 0
     this.scrollEventListener = event => !this.isFullscreen && this.getMainScrollElDetail().then(mainScrollElDetail => {
       const mainScrollFromBottom = mainScrollElDetail.el.scrollHeight - mainScrollElDetail.el.scrollTop
-      this.isScrollingDown = lastMainScrollFromBottom > mainScrollFromBottom
+      if (mainScrollFromBottom !== lastMainScrollFromBottom) this.isScrollingDown = lastMainScrollFromBottom > mainScrollFromBottom
       lastMainScrollFromBottom = mainScrollFromBottom
       this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
       this.isNearBottom = mainScrollElDetail.isScrolledBottom()
@@ -530,6 +530,8 @@ export default class Chat extends Resize() {
   }
 
   scrollElIntoView (...args) {
+    // we make it stale until message-intersection covers
+    this.scrollAnchor = null
     // @ts-ignore
     return scrollElIntoView(...args)
   }
