@@ -6,7 +6,7 @@ import { escapeHTML } from '../../../../../../event-driven-web-components-protot
 
 /**
 * @export
-* @class Dialog
+* @class SetStringDialog
 * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
 * @type {CustomElementConstructor}
 */

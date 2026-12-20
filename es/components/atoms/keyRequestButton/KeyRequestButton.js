@@ -27,6 +27,8 @@ export default class KeyRequestButton extends Shadow() {
     this.clickEventListener = event => {
       event.preventDefault()
       event.stopPropagation()
+      // requested only blocks the mouse (CSS pointer-events), Enter on the inner link would still send a key-request
+      if (this.hasAttribute('requested')) return
       /** @type {import('../../../../../event-driven-web-components-prototypes/src/controllers/Crypto.js').KEY_EPOCH & {public: {name: string}}} */
       const key = {
         public: this.encrypted?.public,

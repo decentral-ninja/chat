@@ -135,7 +135,7 @@ export default class Chat extends Resize() {
             setTimeout(() => this.ulGetMessageFunc(textObj)?.remove(), 3000)
             message.addEventListener('animationend', event => this.ulGetMessageFunc(textObj)?.remove(), { once: true })
             message.classList.add('deleted')
-            message.querySelector('chat-m-message')?.setAttribute('deleted', '')
+            message.setAttribute('deleted', '') // message is the chat-m-message itself (line-through)
             this.dispatchEvent(new CustomEvent(`chat-remove-${textObj.timestamp || ''}`, {
               detail: {
                 textObj

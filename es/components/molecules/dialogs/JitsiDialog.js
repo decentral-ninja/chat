@@ -123,7 +123,7 @@ export default class JitsiDialog extends Dialog {
         <p class=font-size-tiny>("click: Join in browser")</p>
         <wct-icon-mdx id="start" title="Restart voice call" icon-url="../../../../../../img/icons/video-plus.svg" size="3em"></wct-icon-mdx>
         <wct-icon-mdx id="stop" title="Stop voice call" icon-url="../../../../../../img/icons/video-off.svg" size="3em"></wct-icon-mdx>
-        <a href="${this.iframeSrc}" target="_blank">If the video call does not work 100%, click this link!</a>
+        <a ${this.iframeSrc ? `href="${this.iframeSrc}"` : ''} target="_blank">If the video call does not work 100%, click this link!</a>
       </dialog>
     `
     // alternative: https://meet.mgrs.dev/
@@ -175,7 +175,7 @@ export default class JitsiDialog extends Dialog {
     }
     this.setAttribute('started', '')
     this.removeAttribute('stopped')
-    if (this.dialog) this.dialog.appendChild(this.iframeWrapper)
+    if (this.dialog && this.iframeWrapper) this.dialog.appendChild(this.iframeWrapper) // wct-iframe exists only once the room is known
   }
 
   stop (dispatchEvent = true) {

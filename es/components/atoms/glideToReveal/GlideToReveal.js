@@ -162,7 +162,7 @@ export default class GlideToReveal extends Shadow() {
     this.html = /* html */`
       <section>
         <ul class="code">
-          ${key.split('').reduce((acc, curr) => /* html */`
+          ${Array.from(key).reduce((acc, curr) => /* html */`
             ${acc}
             <li tabindex="0" class="digit">
               <span>${curr}</span>

@@ -456,7 +456,7 @@ export default class Rooms extends Shadow() {
   /**
    *
    *
-   * @param {{value: {string: any}}} rooms
+   * @param {{value: Object<string, any>}} rooms
    * @param {string} [activeRoomName=undefined]
    * @param {boolean} [enteringNewRoom=undefined]
    * @return {string}
