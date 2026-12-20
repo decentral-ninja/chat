@@ -152,9 +152,8 @@ export default class Message extends WebWorker(Intersection()) {
         keyContainersAreIdentical = oldKeyContainer?.disabled === newKeyContainer?.disabled && oldKeyContainer?.public.name === newKeyContainer?.public.name && oldKeyContainer?.private.name === newKeyContainer?.private.name
         this._keyContainer = newKeyContainer
       }
-      this.globalEventTarget.removeEventListener('yjs-new-key', this.keysEventListener)
-      this.globalEventTarget.removeEventListener('yjs-key-deleted', this.keysEventListener)
-      this.globalEventTarget.removeEventListener('yjs-received-key', this.keysEventListener)
+      this.keysEventNames?.forEach(name => this.globalEventTarget.removeEventListener(name, this.keysEventListener))
+      this.keysEventNames = []
       this.update(keyContainersAreIdentical)
     }
 
@@ -252,7 +251,9 @@ export default class Message extends WebWorker(Intersection()) {
     }
     this.addEventListener('webtorrent-load', this.webtorrentLoadEventListener)
     if (this.replyToLi) this.replyToLi.addEventListener('click', this.clickReplyToEventListener)
-    this.globalEventTarget.addEventListener(`chat-remove-${(await this.textObj).timestamp || ''}`, this.chatRemoveEventListener)
+    this.keysEventNames?.forEach(name => this.globalEventTarget.addEventListener(name, this.keysEventListener))
+    this.chatRemoveEventName = `chat-remove-${(await this.textObj).timestamp || ''}`
+    this.globalEventTarget.addEventListener(this.chatRemoveEventName, this.chatRemoveEventListener)
   }
 
   disconnectedCallback () {
@@ -267,7 +268,8 @@ export default class Message extends WebWorker(Intersection()) {
     }
     this.removeEventListener('webtorrent-load', this.webtorrentLoadEventListener)
     if (this.replyToLi) this.replyToLi.removeEventListener('click', this.clickReplyToEventListener)
-    this.globalEventTarget.removeEventListener(`chat-remove-${(await this.textObj).timestamp || ''}`, this.chatRemoveEventListener)
+    this.keysEventNames?.forEach(name => this.globalEventTarget.removeEventListener(name, this.keysEventListener))
+    if (this.chatRemoveEventName) this.globalEventTarget.removeEventListener(this.chatRemoveEventName, this.chatRemoveEventListener)
   }
 
   // inform molecules/chat that message is intersecting and can be used as scroll hook plus being saved to storage room
@@ -508,11 +510,13 @@ export default class Message extends WebWorker(Intersection()) {
             textObjSync.text = decrypted.text
           }
         }
-        this.globalEventTarget.addEventListener('yjs-key-deleted', this.keysEventListener)
+        this.keysEventNames?.forEach(name => this.globalEventTarget.removeEventListener(name, this.keysEventListener))
+        this.keysEventNames = ['yjs-key-deleted']
       } else {
-        this.globalEventTarget.addEventListener('yjs-new-key', this.keysEventListener)
-        this.globalEventTarget.addEventListener('yjs-received-key', this.keysEventListener)
+        this.keysEventNames?.forEach(name => this.globalEventTarget.removeEventListener(name, this.keysEventListener))
+        this.keysEventNames = ['yjs-new-key', 'yjs-received-key']
       }
+      this.keysEventNames.forEach(name => this.globalEventTarget.addEventListener(name, this.keysEventListener))
     }
     textObjSync.text = escapeHTML(textObjSync.text, true)
     return Promise.all([

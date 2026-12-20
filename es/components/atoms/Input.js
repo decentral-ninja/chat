@@ -667,6 +667,7 @@ export default class Input extends Shadow() {
         uid,
         room,
         input: files,
+        webtorrentTrackers,
         resolve
       },
       bubbles: true,
