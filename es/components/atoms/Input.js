@@ -514,6 +514,10 @@ export default class Input extends Shadow() {
         namespace="dialog-top-slide-in-"
         encryption-checked
         not-pause-checked
+        ${// @ts-ignore
+          Environment?.ipfsGateways[0] ? `ipfs-trackers="${escapeHTML(Environment.ipfsGateways[0].origin || '')}"` : ''}
+        ${// @ts-ignore
+          Environment?.trackers[0] ? `webtorrent-trackers="${escapeHTML(Environment.trackers[0] || '')}"` : ''}
       ></chat-m-upload-dialog>
     `
     return this.fetchModules([
@@ -714,7 +718,7 @@ export default class Input extends Shadow() {
           return acc
         }
       }
-      this.textarea.value += `${torrent.magnetURI}${webtorrentTrackers.reduce(reduceToLink('tr'), '')}${cid ? `&cid=${cid}` : ''}${ipfsTrackers.reduce(reduceToLink('tri'), '')}${keyEpoch ? `&key-epoch=${encodeURIComponent(keyEpoch)}` : ''}${iv ? `&iv=${encodeURIComponent(iv)}` : ''} ${text}`
+      this.textarea.value += `${torrent.magnetURI}${cid ? `&cid=${cid}` : ''}${ipfsTrackers.reduce(reduceToLink('tri'), '')}${keyEpoch ? `&key-epoch=${encodeURIComponent(keyEpoch)}` : ''}${iv ? `&iv=${encodeURIComponent(iv)}` : ''} ${text}`
       const result = this.textarea.value
       if (send) {
         this.sendEventListener(undefined, this.textarea)

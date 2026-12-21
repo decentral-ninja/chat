@@ -553,8 +553,6 @@ export default class UploadDialog extends Dialog {
         </section>
       </dialog>
     `
-    if (this.getAttribute('webtorrent-trackers')) this.webtorrentTrackers.inputFieldPromise.then(inputField => inputField.value = decodeURIComponent(this.getAttribute('webtorrent-trackers')))
-    if (this.getAttribute('ipfs-trackers')) this.ipfsTrackers.inputFieldPromise.then(inputField => inputField.value = decodeURIComponent(this.getAttribute('ipfs-trackers')))
     return this.fetchModules([
       {
         // @ts-ignore
@@ -586,7 +584,10 @@ export default class UploadDialog extends Dialog {
         path: `${this.importMetaUrl}../../../../../../chat/es/components/atoms/keyStatus/KeyStatus.js?${Environment?.version || ''}`,
         name: 'chat-a-key-status'
       }
-    ])
+    ]).then(() => {
+      if (this.getAttribute('webtorrent-trackers')) this.webtorrentTrackers.inputFieldPromise.then(inputField => inputField.value = decodeURIComponent(this.getAttribute('webtorrent-trackers')))
+      if (this.getAttribute('ipfs-trackers')) this.ipfsTrackers.inputFieldPromise.then(inputField => inputField.value = decodeURIComponent(this.getAttribute('ipfs-trackers')))
+    })
   }
 
   get fileInputParent () {
@@ -602,11 +603,11 @@ export default class UploadDialog extends Dialog {
   }
 
   get webtorrentTrackers () {
-    return this.root.querySelector('#manual-trackers')?.root.querySelector('[inputId=webtorrent-trackers]')
+    return this.root.querySelector('#manual-trackers')?.root?.querySelector('[inputId=webtorrent-trackers]')
   }
 
   get ipfsTrackers () {
-    return this.root.querySelector('#manual-trackers')?.root.querySelector('[inputId=ipfs-trackers]')
+    return this.root.querySelector('#manual-trackers')?.root?.querySelector('[inputId=ipfs-trackers]')
   }
 
   get encryptionCheckbox () {
