@@ -688,16 +688,16 @@ export default class Input extends Shadow() {
         cancelable: true,
         composed: true
       }))
+      // webtorrent copies the input files into its store after the torrent is ready (client.seed: torrent.load) and emits 'seed' when finished
+      // torrent.done is no help here: seed sets skipVerify, which marks all pieces as verified (done) before the store has the data
+      const torrentLoaded = new Promise(resolve => ['seed', 'error', 'close'].forEach(name => torrent.once(name, resolve)))
       callback('ipfs-seed', {}) // eslint-disable-line
       let resolveIpfsGateway = result => result
       // resolve gets called once an ipfs gateway accepted the upload
-      new Promise(resolve => (resolveIpfsGateway = resolve)).then(({ cid, error }) => [torrent, cid, error]).then(([torrent, cid, error]) => {
-        // remove the encrypted temp files only now: the ipfs add (after the early cid, resolveCid) and webtorrent (until all pieces are stored) still read them
-        const removeTempFiles = () => seedingDoneFunctions.forEach(func => func())
-        if (torrent.done) removeTempFiles()
-        else torrent.once('done', removeTempFiles)
-        callback(error ? 'error' : pause ? 'torrent-paused' : 'ipfs-seed-done', { torrent, cid }) // eslint-disable-line
-      })
+      const ipfsGatewayPromise = new Promise(resolve => (resolveIpfsGateway = resolve))
+      // remove the encrypted temp files only when both are done reading them: the ipfs add (after the early cid, resolveCid) and the webtorrent store load
+      Promise.all([torrentLoaded, ipfsGatewayPromise]).then(() => seedingDoneFunctions.forEach(func => func()))
+      ipfsGatewayPromise.then(({ cid, error }) => callback(error ? 'error' : pause ? 'torrent-paused' : 'ipfs-seed-done', { torrent, cid })) // eslint-disable-line
       return new Promise(resolve => this.dispatchEvent(new CustomEvent('ipfs-seed', {
         detail: {
           torrent,
@@ -712,7 +712,7 @@ export default class Input extends Shadow() {
         bubbles: true,
         cancelable: true,
         composed: true
-      }))).then(({ cid }) => [torrent, cid])
+      }))).then(({ cid }) => torrentLoaded.then(() => [torrent, cid])) // send the message (it renders the own view) only once the store has the data: the view reads the files at once and resets (destroys) the torrent on a read error
     }).then(([torrent, cid]) => {
       callback(pause ? 'torrent-paused' : 'ipfs-cid-done', { torrent, cid }) // eslint-disable-line
       if (text.includes(this.textarea.value)) this.textarea.value = ''
