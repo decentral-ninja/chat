@@ -285,8 +285,10 @@ export default class Chat extends Resize() {
   }
 
   resizeCallback (entries) {
-    if (this.isFullscreen) return
+    if (this.isFullscreen || this.ul.querySelector(':scope > .deleted')) return
     this.getMainScrollElDetail().then(mainScrollElDetail => {
+      // a removed anchor (e.g. the deleted message) has no position: getBoundingClientRect().top would be 0 and jump by -previousTop
+      if (this.scrollAnchor && !this.scrollAnchor.isConnected) this.scrollAnchor = null
       const newTop = this.scrollAnchor?.getBoundingClientRect().top
       if (this.isNearBottom) return (mainScrollElDetail.el.scrollTop = mainScrollElDetail.el.scrollHeight)
       if (newTop !== undefined && this.previousTop !== undefined) mainScrollElDetail.el.scrollTop += newTop - this.previousTop
