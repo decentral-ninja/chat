@@ -691,7 +691,13 @@ export default class Input extends Shadow() {
       callback('ipfs-seed', {}) // eslint-disable-line
       let resolveIpfsGateway = result => result
       // resolve gets called once an ipfs gateway accepted the upload
-      new Promise(resolve => (resolveIpfsGateway = resolve)).then(({ cid, error }) => [torrent, cid, error]).then(([torrent, cid, error]) => callback(error ? 'error' : pause ? 'torrent-paused' : 'ipfs-seed-done', { torrent, cid })) // eslint-disable-line
+      new Promise(resolve => (resolveIpfsGateway = resolve)).then(({ cid, error }) => [torrent, cid, error]).then(([torrent, cid, error]) => {
+        // remove the encrypted temp files only now: the ipfs add (after the early cid, resolveCid) and webtorrent (until all pieces are stored) still read them
+        const removeTempFiles = () => seedingDoneFunctions.forEach(func => func())
+        if (torrent.done) removeTempFiles()
+        else torrent.once('done', removeTempFiles)
+        callback(error ? 'error' : pause ? 'torrent-paused' : 'ipfs-seed-done', { torrent, cid }) // eslint-disable-line
+      })
       return new Promise(resolve => this.dispatchEvent(new CustomEvent('ipfs-seed', {
         detail: {
           torrent,
@@ -725,7 +731,6 @@ export default class Input extends Shadow() {
       } else {
         this.textarea.focus()
       }
-      seedingDoneFunctions.forEach(func => func())
       return result
     })
   }
