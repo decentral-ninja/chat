@@ -146,6 +146,7 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
               }
             }
             if (event.detail.noDeleteAnimation) textObj.noDeleteAnimation = true
+            if (event.detail.sendNotifications === false) textObj.sendNotifications = false
             if (event.detail.clear !== false) event.detail.input.value = ''
           }
       }
