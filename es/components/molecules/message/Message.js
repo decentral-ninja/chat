@@ -33,7 +33,8 @@ import { Intersection } from '../../../../../event-driven-web-components-prototy
   src?: string, // is iframeSrc
   id?: string, // share provider
   answered?: true,
-  requested?: true
+  requested?: true,
+  noDeleteAnimation?: false
  }} TextObjDeleted
 */
 

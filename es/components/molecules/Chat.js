@@ -132,7 +132,7 @@ export default class Chat extends Resize() {
         (await event.detail.getDeleted()).filter(Chat.isValidTextObj).forEach(textObj => {
           let message
           if ((message = this.ulGetMessageFunc(textObj))) {
-            setTimeout(() => this.ulGetMessageFunc(textObj)?.remove(), 3000)
+            setTimeout(() => this.ulGetMessageFunc(textObj)?.remove(), message.hasAttribute('no-delete-animation') ? 0 : 3000)
             message.addEventListener('animationend', event => this.ulGetMessageFunc(textObj)?.remove(), { once: true })
             message.classList.add('deleted')
             message.setAttribute('deleted', '') // message is the chat-m-message itself (line-through)
@@ -340,7 +340,7 @@ export default class Chat extends Resize() {
         overflow: hidden;
         min-height: 0;
       }
-      :host > ul > .deleted:not([type=key-request]) {
+      :host > ul > .deleted:not([type=key-request]):not([no-delete-animation]) {
         animation: delete 3s ease-out;
       }
       :host > ul > .deleted[type=key-request] {
@@ -461,7 +461,7 @@ export default class Chat extends Resize() {
     return /* html */`
       <wct-load-template-tag timestamp="${timestamp}" uid='${textObj.uid}'${includesMagnet}no-css copy-attributes intersectionObserverInit="{'rootMargin': '${self.innerHeight}px 0px ${self.innerHeight}px 0px'}" self-root-name="mainScrollElement">
         <template>
-          <chat-m-message update-on-connected-callback intersection-event-name timestamp="${timestamp}" uid='${textObj.uid}'${textObj.isSelf ? ' self' : ''}${includesMagnet}${wasLastMessage ? ' was-last-message' : ''}${isUlEmpty ? ' first-render' : ''} show-reply-to>
+          <chat-m-message update-on-connected-callback intersection-event-name timestamp="${timestamp}" uid='${textObj.uid}'${textObj.isSelf ? ' self' : ''}${includesMagnet}${wasLastMessage ? ' was-last-message' : ''}${isUlEmpty ? ' first-render' : ''}${textObj.noDeleteAnimation ? ' no-delete-animation' : ''} show-reply-to>
             <template>${escapeHTML(JSON.stringify(textObj))}</template>
           </chat-m-message>
         </template>

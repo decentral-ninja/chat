@@ -491,6 +491,7 @@ export default class Key extends Intersection() {
         this.privateNameEl.setAttribute('epoch', keyContainer.key.epoch || '')
         this.publicNameEl.setAttribute('name', keyContainer.public.name || '')
         this.publicNameEl.setAttribute('epoch', keyContainer.key.epoch || '')
+        this.clipboard.setAttribute('data', JSON.stringify({keyEpoch: keyContainer.key.epoch, publicName: keyContainer.public.name}))
       }
       const renderDetails = (arr, label, useNickName = true) => /* html */`<div>${arr.reduce((acc, curr) => /* html */`
         ${acc}
@@ -580,6 +581,10 @@ export default class Key extends Intersection() {
 
   get publicNameEl () {
     return this.section.querySelector('chat-a-key-name[public]')
+  }
+
+  get clipboard () {
+    return this.section.querySelector('#clipboard')
   }
 
   get sharedEl () {

@@ -145,6 +145,7 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
                 uid: event.detail.replyToTextObj.uid
               }
             }
+            if (event.detail.noDeleteAnimation) textObj.noDeleteAnimation = true
             if (event.detail.clear !== false) event.detail.input.value = ''
           }
       }
