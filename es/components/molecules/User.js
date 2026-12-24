@@ -487,7 +487,7 @@ export default class User extends Intersection() {
               <template>${escapeHTML(JSON.stringify(key === 'publicKey' ? user.publicKey : user.publicKey384))}</template>
             </chat-a-glide-to-reveal>
             <wct-dialog-clipboard id=clipboard namespace="dialog-clipboard-default-">
-              <wct-icon-mdx id="show-modal" title="copy" icon-url="../../../../../../img/icons/copy.svg" size="2em"></wct-icon-mdx>
+              <wct-icon-mdx id="show-modal" title="copy public key" icon-url="../../../../../../img/icons/copy.svg" size="2em"></wct-icon-mdx>
               <template>${escapeHTML(JSON.stringify(key === 'publicKey' ? user.publicKey : user.publicKey384))}</template>
             </wct-dialog-clipboard>
           `
@@ -519,6 +519,7 @@ export default class User extends Intersection() {
       if (Array.isArray(connectedUsers[providerName])) {
         connectedUsers[providerName].forEach((connectedUser, i) => {
           let fullUser
+          // @ts-ignore
           if ((fullUser = allUsers.get(connectedUser?.uid))) connectedUser.nickname = fullUser.nickname
         })
       }

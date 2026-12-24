@@ -337,7 +337,7 @@ export default class Message extends WebWorker(Intersection()) {
       :host li:not([deleted]) {
         min-height: var(--chat-m-message-min-height, 5em); /* wct-load-template-tag requirement */
       }
-      :host([deleted]) li {
+      :host([deleted]) li, :host([copied]) li {
         text-decoration: line-through;
       }
       :host([self]) li {
@@ -469,6 +469,23 @@ export default class Message extends WebWorker(Intersection()) {
   }
 
   /**
+   * A copied message: uid / timestamp inside the encryption (Chat.js) differ from the outer ones.
+   * Messages from before the change carry none inside and pass.
+   *
+   * @param {string} text the decrypted JSON
+   * @param {import("../../controllers/Chat.js").TextObj} textObj
+   * @return {boolean}
+   */
+  static isCopied (text, textObj) {
+    try {
+      const { uid, timestamp } = JSON.parse(text)
+      return uid !== undefined && (uid !== textObj.uid || timestamp !== textObj.timestamp)
+    } catch (error) {
+      return false
+    }
+  }
+
+  /**
    * Render HTML
    *
    * @param {Promise<import("../../controllers/Chat.js").TextObj | TextObjDeleted>} [textObj=this.textObj]
@@ -497,6 +514,8 @@ export default class Message extends WebWorker(Intersection()) {
         })))
         if (!decrypted.error) {
           this.setAttribute('decrypted', '')
+          // @ts-ignore
+          this.toggleAttribute('copied', Message.isCopied(decrypted.text, textObjSync))
           textObjSync.decrypted = true
           try {
             const decryptedObj = JSON.parse(decrypted.text)

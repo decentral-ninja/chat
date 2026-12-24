@@ -330,6 +330,10 @@ export default class Key extends Intersection() {
           </label>
           <input type="checkbox" id="checkbox" name="checkbox" title="select this key">
           <wct-icon-mdx id="download-icon" title="download" delete icon-url="../../../../../../img/icons/download.svg" size="2em"></wct-icon-mdx>
+          <wct-dialog-clipboard id=clipboard namespace="dialog-clipboard-default-">
+            <wct-icon-mdx id="show-modal" title="copy keys metadata, use download to get full key." icon-url="../../../../../../img/icons/copy.svg" size="2em"></wct-icon-mdx>
+            <template>${escapeHTML(JSON.stringify({keyEpoch: this.keyContainer.key.epoch, publicName: this.keyContainer.public.name}))}</template>
+          </wct-dialog-clipboard>
           <a-icon-states id=trash-icon>
             <template>
               <wct-icon-mdx state="default" title="delete" delete icon-url="../../../../../../img/icons/trash.svg" size="2em"></wct-icon-mdx>
@@ -424,6 +428,11 @@ export default class Key extends Intersection() {
         // @ts-ignore
         path: `${this.importMetaUrl}../../../../web-components-toolbox/src/es/components/molecules/details/Details.js?${Environment?.version || ''}`,
         name: 'wct-details'
+      },
+      {
+        // @ts-ignore
+        path: `${this.importMetaUrl}../../../../web-components-toolbox/src/es/components/molecules/dialogClipboard/DialogClipboard.js?${Environment?.version || ''}`,
+        name: 'wct-dialog-clipboard'
       },
       {
         // @ts-ignore

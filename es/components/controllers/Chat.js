@@ -187,7 +187,9 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
               text: JSON.stringify({
                 text: textObj.text,
                 id: textObj.id,
-                src: textObj.src
+                src: textObj.src,
+                uid: textObj.uid,
+                timestamp: textObj.timestamp
               }),
               key: keyContainer
             },
