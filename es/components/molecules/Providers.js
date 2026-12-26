@@ -762,7 +762,7 @@ export default class Providers extends WebWorker(Shadow()) {
       times,
       freemem: os.freemem,
       totalmem: os.totalmem,
-      memoryLoad: Math.round(os.freemem / os.totalmem * 100),
+      memoryLoad: Math.round((1 - os.freemem / os.totalmem) * 100),
       // subtract the old values, since https://nodejs.org/docs/latest/api/os.html#os_os_cpus delivers an average over all time since machine booted, to calc the performance since last fetch
       cpuLoad: Math.round(oldOs
         ? ((times.total - oldOs.times.total) - (times.idle - oldOs.times.idle)) / (times.total - oldOs.times.total) * 100
