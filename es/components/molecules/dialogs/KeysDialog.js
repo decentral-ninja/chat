@@ -440,6 +440,9 @@ export default class KeysDialog extends Dialog {
   static renderKeys (div, keyContainers, dialogWasClosed, hasChecked, defaultKeyEpoch) {
     if (!keyContainers) return
     const tempDiv = document.createElement('div')
+    // one lookup map per render instead of a querySelector per key (first match wins, like querySelector)
+    const keyNodes = new Map()
+    for (const node of div.querySelectorAll('[epoch]')) if (!keyNodes.has(node.getAttribute('epoch'))) keyNodes.set(node.getAttribute('epoch'), node)
     // @ts-ignore
     tempDiv.innerHTML = keyContainers.error
       // @ts-ignore
@@ -457,7 +460,7 @@ export default class KeysDialog extends Dialog {
             : false
           const renderKey = () => KeysDialog.renderKey(epoch, keyContainer, i, false, hasChecked, isDefault)
           let key
-          if ((key = div.querySelector(`[epoch='${epoch}']`))) {
+          if ((key = keyNodes.get(String(epoch)))) {
             // key is loaded
             if (typeof key.update === 'function') {
             // dialogWasClosed gives indication to provider updateOrder

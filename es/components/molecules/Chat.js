@@ -21,6 +21,7 @@ export default class Chat extends Resize() {
     this.removeEmptySectionTimeout = 300
     let removeEmptySectionTimeoutId = null
     let firstRender = true
+    let scrollLastTimeout = null
     // chat update
     this.chatUpdateEventListener = async event => {
       // https://docs.yjs.dev/api/y.event
@@ -61,18 +62,20 @@ export default class Chat extends Resize() {
         // @ts-ignore
         this.getMainScrollElDetail().then(mainScrollElDetail => (self.mainScrollElement = mainScrollElDetail.el))
         // Attention: NO async here when appending to the dom!
+        const rendered = new Set(Array.from(this.ul.children, child => `${child.getAttribute('timestamp')}|${child.getAttribute('uid')}`))
         textObjs.filter(Chat.isValidTextObj).sort((a, b) => a.timestamp - b.timestamp).forEach((textObj, i, textObjs) => {
           // @ts-ignore
           const timestamp = `${self.Environment?.timestampNamespace || 't_'}${textObj.timestamp}`
           wasLastMessage = textObjs.length === i + 1
           // if timestamp does not exist... assuming that messages timestamp with user uid are unique and we want to avoid double messages.
-          if (!this.ul.querySelector(`[timestamp="${timestamp}"][uid='${textObj.uid}']`)) {
+          if (!rendered.has(`${timestamp}|${textObj.uid}`)) {
             // a received key, which got shared by another user, does not need visual representation but we digest it here
             if (textObj.type === 'key-answer' && textObj.sharedEncrypted && !textObj.isSelf) {
               if (event.detail.added) this.digestKeyAnswer(textObj)
             } else {
               const div = document.createElement('div')
               div.innerHTML = this.getMessageHTML(textObj, timestamp, wasLastMessage, isUlEmpty)
+              rendered.add(`${timestamp}|${textObj.uid}`)
               if (isUlEmpty) {
                 this.ul.appendChild(div.children[0])
               } else {
@@ -112,7 +115,8 @@ export default class Chat extends Resize() {
               setTimeout(() => this.addEventListener('message-intersection', this.messageIntersectionEventListener), 1000)
             } else if (!event.detail.deleted) {
               // wait for intersection to happen before we can decide to scroll or not
-              setTimeout(() => {
+              clearTimeout(scrollLastTimeout)
+              scrollLastTimeout = setTimeout(() => {
                 if (textObj.isSelf || this.ul.lastElementChild.matches('chat-m-message[intersecting]')) {
                   this.scrollElIntoView(() => this.ul.lastElementChild, ':not([intersecting])')
                 } else {
@@ -191,12 +195,12 @@ export default class Chat extends Resize() {
         }, 1000)
         if (this.isScrollingDown && !this.isNearBottom && !this.isFullscreen) {
           this.scrollAnchor = event.detail.target
-          this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
+          this.previousTop = event.detail.entry.boundingClientRect.top
         }
       } else {
         if (!this.isScrollingDown && !this.isFullscreen) {
           this.scrollAnchor = event.detail.target
-          this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
+          this.previousTop = event.detail.entry.boundingClientRect.top
         }
       }
     }
@@ -236,7 +240,8 @@ export default class Chat extends Resize() {
       if (mainScrollFromBottom !== lastMainScrollFromBottom) this.isScrollingDown = lastMainScrollFromBottom > mainScrollFromBottom
       lastMainScrollFromBottom = mainScrollFromBottom
       this.previousTop = this.scrollAnchor?.getBoundingClientRect().top
-      this.isNearBottom = mainScrollElDetail.isScrolledBottom()
+      // our own stick to the bottom (resizeCallback) is no user scroll: content that grew meanwhile must not end the sticking
+      this.isNearBottom = mainScrollElDetail.isScrolledBottom() || (this.isNearBottom && mainScrollElDetail.el.scrollTop === this.stuckScrollTop)
     })
   }
 
@@ -290,7 +295,10 @@ export default class Chat extends Resize() {
       // a removed anchor (e.g. the deleted message) has no position: getBoundingClientRect().top would be 0 and jump by -previousTop
       if (this.scrollAnchor && !this.scrollAnchor.isConnected) this.scrollAnchor = null
       const newTop = this.scrollAnchor?.getBoundingClientRect().top
-      if (this.isNearBottom) return (mainScrollElDetail.el.scrollTop = mainScrollElDetail.el.scrollHeight)
+      if (this.isNearBottom) {
+        mainScrollElDetail.el.scrollTop = mainScrollElDetail.el.scrollHeight
+        return (this.stuckScrollTop = mainScrollElDetail.el.scrollTop)
+      }
       if (newTop !== undefined && this.previousTop !== undefined) mainScrollElDetail.el.scrollTop += newTop - this.previousTop
     })
   }

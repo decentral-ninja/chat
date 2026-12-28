@@ -684,6 +684,9 @@ export default class Providers extends WebWorker(Shadow()) {
   static async renderProvidersList (div, data, roomName, providersGraph, providerDialogWasClosed, performanceIssueProviders, force) {
     const providers = Array.from(await data.getCompleteProviders(force))
     const tempDiv = document.createElement('div')
+    // one lookup map per render instead of a querySelector per provider (first match wins, like querySelector)
+    const providerNodes = new Map()
+    for (const node of div.querySelectorAll('[id]')) if (!providerNodes.has(node.id)) providerNodes.set(node.id, node)
     tempDiv.innerHTML = providers.reduce((acc, [name, providerData], i) => {
       /// / render or update
       // @ts-ignore
@@ -691,7 +694,7 @@ export default class Providers extends WebWorker(Shadow()) {
       const providerHasPerformanceIssues = performanceIssueProviders?.includes(name)
       const renderProvider = () => Providers.renderProvider(id, name, i, providerData, roomName, undefined, providerHasPerformanceIssues)
       let provider
-      if ((provider = div.querySelector(`#${CSS.escape(id)}`))) {
+      if ((provider = providerNodes.get(id))) {
         if (typeof provider.update === 'function') {
           // providerDialogWasClosed gives indication to provider updateOrder
           // force triggers removeDataUpdating on provider, since it got fresh data when forced (renderDataForce) since this occurs on fresh data

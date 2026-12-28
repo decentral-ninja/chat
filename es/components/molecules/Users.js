@@ -480,6 +480,9 @@ export default class Users extends Shadow() {
   static async renderUserTableList (targetList, otherList, dialogEl, users, allUsers, newestMessage, areConnectedUsers, activeUid, anyUsersGraphIsIntersecting) {
     const allUsersTemplate = /* html */`<template all-users>${escapeHTML(JSON.stringify({ allUsers }, jsonStringifyMapUrlReplacer))}</template>`
     const tempDiv = document.createElement('div')
+    // one lookup map per render instead of a querySelector per user (first match wins, targetList before otherList, like the querySelector chain)
+    const userNodes = new Map()
+    for (const node of [...targetList.querySelectorAll('[uid]'), ...otherList.querySelectorAll('[uid]')]) if (!userNodes.has(node.getAttribute('uid'))) userNodes.set(node.getAttribute('uid'), node)
     tempDiv.innerHTML = await Array.from(users).reduce(async (acc, [key, user], i) => {
       const isUpToDate = areConnectedUsers || user.uid === newestMessage?.uid || parseEpoch(user.awarenessEpoch || user.epoch) >= newestMessage?.timestamp
       // render or update
@@ -494,7 +497,7 @@ export default class Users extends Shadow() {
         </wct-load-template-tag>
       `
       let userNode
-      if ((userNode = targetList.querySelector(`[uid='${CSS.escape(user.uid)}']`) || otherList.querySelector(`[uid='${CSS.escape(user.uid)}']`))) {
+      if ((userNode = userNodes.get(user.uid))) {
         if (!targetList.contains(userNode)) {
           const intersectingEl = otherList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`) || targetList.querySelector(`[intersecting]:not([uid='${CSS.escape(user.uid)}'])`)
           targetList.appendChild(userNode)

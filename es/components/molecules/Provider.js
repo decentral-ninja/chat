@@ -829,6 +829,8 @@ export default class Provider extends Intersection() {
       })
       const renderProviderFallbacks = providerFallbacks => {
         const tempDiv = document.createElement('div')
+        // one id set per render instead of a querySelector per fallback url
+        const renderedIds = new Set(Array.from(this.detailsFallbacks.querySelectorAll('[id]'), node => node.id))
         tempDiv.innerHTML = providerFallbacks.reduce((acc, [name, providers]) => {
           if (!Array.isArray(providers)) return acc
           return acc + providers.reduce((acc, href) => {
@@ -842,7 +844,7 @@ export default class Provider extends Intersection() {
             // @ts-ignore
             const id = `${self.Environment?.providerNamespace || 'p_'}${url.hostname.replaceAll('.', '-')}` // string <ident> without dots https://developer.mozilla.org/en-US/docs/Web/CSS/ident
             const renderProviderName = () => /* html */`<div><chat-a-provider-name id="${escapeHTML(id)}" provider-dialog-show-event><span name>${escapeHTML(`${name}${separator}${url.origin}`)}</span></chat-a-provider-name><span>&nbsp;(${escapeHTML(name)})</span></div>`
-            if (!this.detailsFallbacks.querySelector(`#${CSS.escape(id)}`) && urlInfo.hostname !== url.hostname) return acc + renderProviderName()
+            if (!renderedIds.has(id) && urlInfo.hostname !== url.hostname) return acc + renderProviderName()
             return acc
           }, '')
         }, '')
