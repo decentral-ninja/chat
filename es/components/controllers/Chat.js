@@ -256,7 +256,8 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
       const getAdded = async () => {
         if (getAddedResult) return getAddedResult
         // @ts-ignore
-        const addedItems = Array.from(event.detail.yjsEvent?.changes?.added || []).map(item => Object.assign(...item.content?.arr))
+        // one yjs Item can hold several messages (consecutive inserts of one client get merged, e.g. after a resync): one textObj per arr entry
+        const addedItems = Array.from(event.detail.yjsEvent?.changes?.added || []).flatMap(item => item.content?.arr || [])
         return this.storeTextObjs((getAddedResult = addedItems.length
           // @ts-ignore
           ? await this.webWorker(Chat.enrichTextObj, addedItems, await this.uid, (await (await this.usersData)()).allUsers)
@@ -267,7 +268,9 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
       const getDeleted = async () => {
         if (getDeletedResult) return getDeletedResult
         // @ts-ignore
-        const deletedItems = Array.from(event.detail.yjsEvent?.changes?.deleted || []).map(item => Object.assign(...item.content?.arr))
+        // one yjs Item can hold several messages (a run of one client deleted in one update, e.g. after a resync): Object.assign(...arr)
+        // folded them into one textObj, only one message got removed, the others stayed as ghosts until reload
+        const deletedItems = Array.from(event.detail.yjsEvent?.changes?.deleted || []).flatMap(item => item.content?.arr || [])
         return this.storeTextObjs((getDeletedResult = deletedItems.length
           // @ts-ignore
           ? await this.webWorker(Chat.enrichTextObj, deletedItems, await this.uid, (await (await this.usersData)()).allUsers)
