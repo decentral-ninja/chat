@@ -216,16 +216,22 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
 
     this.chatFindEventListener = async event => {
       // propNames have to be supplied as expl.: 'key.epoch'
-      // @ts-ignore
-      event.detail.resolve(await this.webWorker(Chat.enrichTextObj, (await this.array).toArray().filter(message => {
-        const value = event.detail.propNames.split('.').reduce((acc, propName) => {
-          if (acc[propName]) return acc[propName]
-          return acc
-        }, message)
-        return value === message
-          ? null
-          : value === event.detail.value
-      }), await this.uid, (await (await this.usersData)()).allUsers))
+      try {
+        // @ts-ignore
+        event.detail.resolve(await this.webWorker(Chat.enrichTextObj, (await this.array).toArray().filter(message => {
+          const value = event.detail.propNames.split('.').reduce((acc, propName) => {
+            if (acc[propName]) return acc[propName]
+            return acc
+          }, message)
+          return value === message
+            ? null
+            : value === event.detail.value
+        }), await this.uid, (await (await this.usersData)()).allUsers))
+      } catch (error) {
+        // always answer, else the caller waits forever
+        console.error('chatFindEventListener:', error)
+        event.detail.resolve([])
+      }
     }
 
     // wait for previous delete to finish before running next delete since the crdt array is async and else leads to this error: https://discuss.yjs.dev/t/deleting-multiple-array-elements-by-indexes/826
@@ -310,7 +316,13 @@ export const Chat = (ChosenHTMLElement = WebWorker()) => class Chat extends Chos
     this.getTextObjEventListener = async event => {
       let textObj = this.allTextObjsInSync.get(Chat.getTextObjKey(event.detail.textObj))
       // @ts-ignore
-      if (textObj) textObj = (await this.webWorker(Chat.enrichTextObj, [textObj], await this.uid, (await (await this.usersData)()).allUsers))[0]
+      try {
+        // @ts-ignore
+        if (textObj) textObj = (await this.webWorker(Chat.enrichTextObj, [textObj], await this.uid, (await (await this.usersData)()).allUsers))[0]
+      } catch (error) {
+        // answer with the not enriched textObj, else the caller waits forever
+        console.error('getTextObjEventListener:', error)
+      }
       event.detail.resolve(textObj)
     }
 
