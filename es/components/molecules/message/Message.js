@@ -150,7 +150,7 @@ export default class Message extends WebWorker(Intersection()) {
         if (event.detail.decrypted.key.epoch !== textObjSync.encrypted.key.epoch) return
         const oldKeyContainer = await this.keyContainer
         const newKeyContainer = event.detail.decrypted
-        keyContainersAreIdentical = oldKeyContainer?.disabled === newKeyContainer?.disabled && oldKeyContainer?.public.name === newKeyContainer?.public.name && oldKeyContainer?.private.name === newKeyContainer?.private.name
+        keyContainersAreIdentical = oldKeyContainer?.disabled === newKeyContainer?.disabled && oldKeyContainer?.public?.name === newKeyContainer?.public?.name && oldKeyContainer?.private?.name === newKeyContainer?.private?.name
         this._keyContainer = Promise.resolve(newKeyContainer)
       }
       this.keysEventNames?.forEach(name => this.globalEventTarget.removeEventListener(name, this.keysEventListener))
