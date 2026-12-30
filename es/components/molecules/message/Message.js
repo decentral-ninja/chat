@@ -136,14 +136,14 @@ export default class Message extends WebWorker(Intersection()) {
       if (event.detail.newKey) {
         if (event.detail.newKey.key.epoch !== textObjSync.encrypted.key.epoch) return
         keyContainersAreIdentical = false
-        this._keyContainer = event.detail.newKey
+        this._keyContainer = Promise.resolve(event.detail.newKey)
       }
       // yjs-key-deleted
       if (Array.isArray(event.detail.deleted)) {
         // @ts-ignore
         if (event.detail.deleted.every(deletedKeyContainer => deletedKeyContainer.key.epoch !== textObjSync.encrypted.key.epoch)) return
         keyContainersAreIdentical = false
-        this._keyContainer = undefined
+        this._keyContainer = Promise.resolve(undefined)
       }
       // yjs-received-key
       if (event.detail.decrypted) {
@@ -151,7 +151,7 @@ export default class Message extends WebWorker(Intersection()) {
         const oldKeyContainer = await this.keyContainer
         const newKeyContainer = event.detail.decrypted
         keyContainersAreIdentical = oldKeyContainer?.disabled === newKeyContainer?.disabled && oldKeyContainer?.public.name === newKeyContainer?.public.name && oldKeyContainer?.private.name === newKeyContainer?.private.name
-        this._keyContainer = newKeyContainer
+        this._keyContainer = Promise.resolve(newKeyContainer)
       }
       this.keysEventNames?.forEach(name => this.globalEventTarget.removeEventListener(name, this.keysEventListener))
       this.keysEventNames = []
