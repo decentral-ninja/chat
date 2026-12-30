@@ -89,7 +89,8 @@ export default class KeyStatus extends Shadow() {
 
   connectedCallbackOnce () {
     if (this.hasAttribute('epoch')) {
-      this.keyEventListener(undefined, new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
+      // inside a message: reuse the message's keyContainer (same epoch, Message.js:658), saves a 2nd chat-keys parse per message
+      this.keyEventListener(undefined, (this.hasAttribute('is-message-child') && this.getRootNode()?.host?.keyContainer) || new Promise(resolve => this.dispatchEvent(new CustomEvent('yjs-get-key', {
         detail: {
           resolve,
           epoch: this.getAttribute('epoch')
