@@ -117,8 +117,8 @@ export default class Chat extends Resize() {
               // wait for intersection to happen before we can decide to scroll or not
               clearTimeout(scrollLastTimeout)
               scrollLastTimeout = setTimeout(() => {
-                // own message gets scrolled to, so it must show, even when its IntersectionObserver never reports (stuck wct-load-template-tag)
-                if (textObj.isSelf && this.ul.lastElementChild?.matches('wct-load-template-tag')) this.ul.lastElementChild.intersecting?.()
+                // the newest message must show, even when its IntersectionObserver never reports (stuck wct-load-template-tag)
+                if (this.ul.lastElementChild?.matches('wct-load-template-tag')) this.ul.lastElementChild.intersecting?.()
                 if (textObj.isSelf || this.ul.lastElementChild.matches('chat-m-message[intersecting]')) {
                   this.scrollElIntoView(() => this.ul.lastElementChild, ':not([intersecting])')
                 } else {
