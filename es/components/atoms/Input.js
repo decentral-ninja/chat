@@ -628,10 +628,16 @@ export default class Input extends Shadow() {
           composed: true
         })))
         // temporarily save the stream to OPFS to later feed the encryptedFile to webtorrent, since that does not accept ReadableStream from browser and OPFS lets us avoid using memory by blob in runtime
-        const root = await navigator.storage.getDirectory()
-        const tempName = `${self.crypto.randomUUID()}-${file.name}.enc'`
-        const handle = await root.getFileHandle(tempName, { create: true })
-        const writable = await handle.createWritable()
+        let root, tempName, handle, writable
+        try {
+          root = await navigator.storage.getDirectory()
+          tempName = `${self.crypto.randomUUID()}-${file.name}.enc'`
+          handle = await root.getFileHandle(tempName, { create: true })
+          writable = await handle.createWritable()
+        } catch (error) {
+          // no OPFS, e.g. Safari Private Browsing: webtorrent's store needs it too, so say it instead of hanging
+          return { error: true, message: `file sharing needs browser storage (OPFS), not available here (private browsing?): ${error}` }
+        }
         try {
           await encrypted.text.pipeTo(writable)
         } catch (error) {
