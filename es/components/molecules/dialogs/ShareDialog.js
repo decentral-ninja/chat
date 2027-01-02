@@ -27,14 +27,14 @@ export default class ShareDialog extends Dialog {
     this.show = command => {
       this.getLocationHref(this.hasAttribute('take-snapshot-on-show') || undefined).then(locationHref => {
         this.textarea.value = locationHref
-        this.qrCodeSvg.setAttribute('data', this.textarea.value)
+        this.qrCodeSvg?.setAttribute('data', this.textarea.value)
         this.dialogClipboard.setAttribute('data', this.textarea.value)
       })
       return superShow(command)
     }
 
     this.inputEventListener = event => {
-      this.qrCodeSvg.setAttribute('data', this.textarea.value)
+      this.qrCodeSvg?.setAttribute('data', this.textarea.value)
       this.dialogClipboard.setAttribute('data', this.textarea.value)
     }
 
@@ -96,7 +96,7 @@ export default class ShareDialog extends Dialog {
   attributeChangedCallback (name, oldValue, newValue) {
     if (oldValue === null) return
     if (name === 'href') {
-      this.qrCodeSvg.setAttribute('data', newValue)
+      this.qrCodeSvg?.setAttribute('data', newValue)
       this.dialogClipboard.setAttribute('data', newValue)
       this.textarea.value = newValue
     } else {
