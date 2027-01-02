@@ -719,7 +719,7 @@ export default class Message extends WebWorker(Intersection()) {
           })
         }
         if (textObj.text.includes('magnet:') && !isInsideDialog) {
-          textObj.text = textObj.text?.replace(/(^|\s)(magnet:[^\s"']+)/g, url => /* html */`<v-webtorrent torrent-id="${url}" manual-interaction uid='${escapeHTML(textObj.uid)}' room="${roomName}" timestamp="${Number(textObj.timestamp) || ''}"${textObj.isSelf ? ' self' : ''}>
+          textObj.text = textObj.text?.replace(/(^|\s)(magnet:[^\s"']+)/g, (match, space, url) => /* html */`${space}<v-webtorrent torrent-id="${url}" manual-interaction uid='${escapeHTML(textObj.uid)}' room="${roomName}" timestamp="${Number(textObj.timestamp) || ''}"${textObj.isSelf ? ' self' : ''}>
             <video hidden slot=video controls></video>
             <audio hidden slot=audio controls></audio>
             <img hidden slot=img>
